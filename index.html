@@ -716,10 +716,10 @@ const PROJECTS = [
     link:['https://fahmiadiw.github.io/webgis-faskes-pringsewu/','Open the live map →'] },
 ];
 const PERSONAS = {
-  ba:  { label:'Health Data & NGO',      order:[1,2,'d','c',5,0,3,4], feat:3, note:'Sorted for health data and NGO hiring: hospital analytics, public health mapping and health data diagnostics first.', memo:true, gis:true },
-  da:  { label:'Remote BI & Operations', order:[0,4,3,1,'c','d',2,5], feat:3, note:'Sorted for remote BI and operations hiring: workflow automation, the BA case study and process design first.', memo:true, gis:false },
-  gis: { label:'Geospatial & GIS',       order:[5,2,'d',1,0,'c',3,4], feat:2, note:'Sorted for geospatial hiring: the Pringsewu WebGIS and public health GIS first.', memo:false, gis:true },
-  all: { label:'Everything',       order:[0,1,2,3,4,5,'d','c'], feat:0, note:'Showing everything, in chronological order of impact.', memo:true, gis:false },
+  ba:  { label:'Health Data & NGO',      order:[1,2,'d','c','g',5,0,3,4], feat:3, note:'Sorted for health data and NGO hiring: hospital analytics, public health mapping and health data diagnostics first.', memo:true, gis:true },
+  da:  { label:'Remote BI & Operations', order:[0,4,3,1,'c','g','d',2,5], feat:3, note:'Sorted for remote BI and operations hiring: workflow automation, the BA case study and process design first.', memo:true, gis:false },
+  gis: { label:'Geospatial & GIS',       order:[5,2,'g','d',1,0,'c',3,4], feat:2, note:'Sorted for geospatial hiring: the Pringsewu WebGIS and public health GIS first.', memo:false, gis:true },
+  all: { label:'Everything',       order:[0,1,2,3,4,5,'d','c','g'], feat:0, note:'Showing everything, in chronological order of impact.', memo:true, gis:false },
 };
 
 /* =====================================================================
@@ -824,6 +824,10 @@ icards.innerHTML = PROJECTS.map((p, i) => `
   <a class="icard" data-key="c" href="https://github.com/fahmiadiw/survey-data-cleaner" target="_blank" rel="noopener">
     <span class="n mono">↗ CODE</span><span class="k mono">GitHub · fahmiadiw</span>
     <strong>Survey data cleaner</strong><span class="r">The cleaning step from section 03, as code</span><span class="go mono">See the cleaner on GitHub →</span>
+  </a>
+  <a class="icard" data-key="g" href="https://github.com/fahmiadiw/address-list-geocoder" target="_blank" rel="noopener">
+    <span class="n mono">↗ CODE</span><span class="k mono">GitHub · fahmiadiw</span>
+    <strong>Address list geocoder</strong><span class="r">Messy address lists → clean, de-duplicated, mapped. Unsure rows go to review, never guessed</span><span class="go mono">See the geocoder on GitHub →</span>
   </a>
   <a class="icard" data-key="d" href="diagnostics/">
     <span class="n mono">↗ DIAGNOSTICS</span><span class="k mono">4 one-pagers · Lampung · 2026</span>
@@ -955,7 +959,7 @@ function setPersona(p, fromGate) {
   $$('[data-persona]').forEach(b => b.setAttribute('aria-pressed', b.dataset.persona === p));
   // project order + featured
   cfg.order.forEach((k, i) => { const el = $(`.icard[data-key="${k}"]`); icards.appendChild(el); el.classList.toggle('feat', i < cfg.feat); });
-  const featSet = cfg.order.slice(0, cfg.feat).filter(k => k !== 'c' && k !== 'd');
+  const featSet = cfg.order.slice(0, cfg.feat).filter(k => typeof k === 'number');
   $$('.pin').forEach(pin => pin.classList.toggle('feat', featSet.includes(+pin.dataset.p)));
   $('#indexNote').textContent = cfg.note;
   $('#memoExtra').open = cfg.memo; $('#gisExtra').open = cfg.gis;
