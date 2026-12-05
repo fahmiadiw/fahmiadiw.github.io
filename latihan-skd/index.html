@@ -165,7 +165,7 @@
   <!-- ================= BERANDA ================= -->
   <section id="home" class="screen">
     <div class="eyebrow">Latihan SKD CPNS 2026</div>
-    <h1 id="sapa">Halo, Anis 👋</h1>
+    <h1 id="sapa">Halo, Sayang 👋</h1>
     <p class="motiv" id="motiv"></p>
 
     <div class="hero">
@@ -238,7 +238,7 @@
 <script src="soal.js"></script>
 <script>
   // ============ PENGATURAN ============
-  const NAMA = "Anis";
+  const PANGGILAN = ["Istriku","Cintaku","Sayangku","Bidadariku","Calon PNS-ku","Ratu di hatiku","Belahan jiwaku","Kesayanganku"];
   const TARGET_HARIAN = 10;
   const KUNCI = "latihan-skd-v2";
 
@@ -252,6 +252,8 @@
     "Sedikit demi sedikit, yang penting rutin. Kamu pasti bisa!",
     "Satu soal hari ini lebih baik dari nol soal.",
     "NIP itu dekat, asal latihannya konsisten. 💚",
+    "Semangat ya, aku selalu dukung kamu. ❤️",
+    "Belajarnya pelan-pelan aja, yang penting kamu nggak capek. 💕",
     "Salah di latihan itu bagus, berarti tidak salah di ujian.",
     "Sambil nunggu, satu-dua soal dulu yuk.",
     "Pelan-pelan saja, yang penting jalan terus."
@@ -294,7 +296,7 @@
   function renderHome(){
     const jam = new Date().getHours();
     const salam = jam<11?"Selamat pagi":jam<15?"Selamat siang":jam<18?"Selamat sore":"Selamat malam";
-    document.getElementById("sapa").textContent = `${salam}, ${NAMA} 👋`;
+    document.getElementById("sapa").textContent = `${salam}, ${pilih(PANGGILAN)} ${pilih(["👋","💕","🥰","😘"])}`;
     document.getElementById("motiv").textContent = pilih(MOTIV);
 
     const hariIni = data.h[tgl()] || 0;
