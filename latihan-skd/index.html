@@ -361,7 +361,8 @@
   function soalBerikut(){
     document.getElementById("dock").classList.add("hidden");
     if(!antrean.length){ renderSelesai(); return; }
-    const s = SOAL.find(x=>x.id===antrean.shift());
+    const idBerikut = antrean.shift();
+    const s = SOAL.find(x=>x.id===idBerikut);
     if(!s){ soalBerikut(); return; }
     sesi.ke++;
     renderSoal(s); tampil("kuis");
