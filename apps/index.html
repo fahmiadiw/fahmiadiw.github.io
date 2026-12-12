@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etalase Aplikasi · Fahmi Adi Wicaksono</title>
+<meta name="description" content="Kumpulan webapp buatan Fahmi Adi Wicaksono untuk usaha, proyek, dan pemetaan — kasir, monitoring proyek, laporan pemilik, dan WebGIS. Coba demonya langsung.">
+<meta property="og:title" content="Etalase Aplikasi · Fahmi Adi Wicaksono">
+<meta property="og:description" content="Webapp siap pakai untuk usaha dan proyek: kasir, monitoring, laporan, peta. Coba demonya langsung.">
+<meta property="og:url" content="https://fahmiadiw.github.io/apps/">
+<meta property="og:image" content="https://fahmiadiw.github.io/apps/icon-512.png">
+<meta name="theme-color" content="#06080C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Demo Fahmi">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* IDEA  a launch deck at night: black glass, a lit grid, each app a live module humming on its own
+   TYPE  Unbounded (display) · Manrope (text) · JetBrains Mono (labels, counters) */
+:root{
+  --bg:#06080C; --p1:rgba(255,255,255,.035); --p2:rgba(255,255,255,.06); --ln:rgba(255,255,255,.09); --ln2:rgba(255,255,255,.16);
+  --ink:#EEF2F7; --mu:#8C97A8; --lime:#C8F542; --cyan:#4DE3FF; --vio:#9B7BFF;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+
+/* backdrop */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx .grid{position:absolute;inset:-2px;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);opacity:.55}
+.bgfx .glow{position:absolute;width:780px;height:780px;left:50%;top:-430px;transform:translateX(-50%);background:radial-gradient(circle,rgba(200,245,66,.20),rgba(77,227,255,.10) 40%,transparent 68%);filter:blur(10px)}
+.bgfx .scan{position:absolute;left:0;right:0;height:180px;top:-180px;background:linear-gradient(transparent,rgba(200,245,66,.06),transparent);animation:scan 9s linear infinite}
+@keyframes scan{to{transform:translateY(130vh)}}
+
+/* header */
+header{padding:22px 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me{display:flex;align-items:center;gap:11px;text-decoration:none}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--lime);color:#06080C;display:grid;place-items:center;font:700 17px/1 Unbounded,sans-serif;box-shadow:0 0 24px rgba(200,245,66,.45)}
+.me b{display:block;font-weight:700;font-size:14px}
+.me small{color:var(--mu);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);border-radius:99px;padding:7px 13px;font-size:12px;color:var(--mu);background:rgba(6,8,12,.6);backdrop-filter:blur(8px);text-decoration:none}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(200,245,66,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(200,245,66,0)}100%{box-shadow:0 0 0 0 rgba(200,245,66,0)}}
+
+.hero{padding:clamp(46px,9vw,96px) 0 20px;text-align:center}
+.eyebrow{display:inline-block;color:var(--lime);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
+.hero h1{font:700 clamp(32px,6.6vw,68px)/1.04 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 auto 18px;max-width:15ch}
+.hero h1 span{background:linear-gradient(92deg,var(--lime),var(--cyan) 55%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);font-size:clamp(15px,2vw,17px);max-width:54ch;margin:0 auto}
+
+/* controls */
+.ctl{position:sticky;top:0;z-index:5;padding:16px 0 12px;margin-top:22px;background:linear-gradient(var(--bg) 70%,transparent)}
+.search{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--ln2);border-radius:14px;padding:0 16px;min-height:52px;backdrop-filter:blur(10px);transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:rgba(200,245,66,.6);box-shadow:0 0 0 4px rgba(200,245,66,.08)}
+.search .pr{color:var(--lime);font-size:15px}
+.search input{border:0;outline:0;background:none;flex:1;height:50px;font-size:15px;font-family:"JetBrains Mono",monospace;caret-color:var(--lime)}
+.search input::placeholder{color:#5E6878}
+.search kbd{font:500 11px "JetBrains Mono",monospace;color:var(--mu);border:1px solid var(--ln2);border-radius:6px;padding:2px 7px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--ln2);background:transparent;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--mu);transition:.15s}
+.chip:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#06080C}
+.chip sup{font:500 10px "JetBrains Mono",monospace;margin-left:4px;opacity:.7}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;padding:8px 0 34px}
+.card{--t:#C8F542;position:relative;border-radius:20px;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 40%,rgba(255,255,255,.06));isolation:isolate;opacity:0;transform:translateY(14px);animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),var(--t),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;z-index:1;pointer-events:none}
+.card:hover::before{opacity:1}
+.in{position:relative;height:100%;border-radius:19px;background:#0B0E14;overflow:hidden;display:flex;flex-direction:column}
+.in::after{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--t) 10%,transparent),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover .in::after{opacity:1}
+.viz{position:relative;height:132px;border-bottom:1px solid var(--ln);background:
+   radial-gradient(120% 90% at 85% 0%,color-mix(in srgb,var(--t) 22%,transparent),transparent 60%),
+   linear-gradient(var(--ln) 1px,transparent 1px) 0 0/22px 22px,
+   linear-gradient(90deg,var(--ln) 1px,transparent 1px) 0 0/22px 22px;overflow:hidden}
+.viz svg{position:absolute;inset:0;width:100%;height:100%}
+.idx{position:absolute;top:12px;left:14px;font-size:11px;color:var(--mu);letter-spacing:.06em;z-index:2}
+.badge{position:absolute;top:10px;right:12px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;z-index:2;border:1px solid}
+.badge.live{color:var(--lime);border-color:rgba(200,245,66,.35);background:rgba(200,245,66,.08)}
+.badge.demo{color:var(--cyan);border-color:rgba(77,227,255,.35);background:rgba(77,227,255,.08)}
+.body{padding:18px 18px 18px;display:flex;flex-direction:column;gap:11px;flex:1}
+.body h2{font:700 17px/1.25 Unbounded,sans-serif;letter-spacing:-.01em;margin:0}
+.for{color:var(--t);font-size:12px;margin-top:4px}
+.body p{margin:0;color:#B4BDCB;font-size:14px}
+.feat{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.feat li{display:flex;gap:9px;font-size:13.3px;color:#C9D0DB}
+.feat li::before{content:"";width:12px;height:1px;background:var(--t);margin-top:10px;flex:none;box-shadow:0 0 6px var(--t)}
+.act{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.15s}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{background:var(--ink);color:#06080C}
+.btn.pri:hover{background:var(--t);box-shadow:0 0 26px color-mix(in srgb,var(--t) 50%,transparent)}
+.btn.pri:hover svg{transform:translate(2px,-2px)}
+.btn.pri svg{transition:transform .15s}
+.btn.sec{background:transparent;border-color:var(--ln2);flex:0 0 auto;padding:0 15px}
+.btn.sec:hover{border-color:rgba(255,255,255,.35);background:var(--p2)}
+.empty{display:none;text-align:center;color:var(--mu);padding:46px 0}
+
+/* viz animation primitives */
+.bar{transform-box:fill-box;transform-origin:bottom;animation:bar 2.6s ease-in-out infinite alternate}
+@keyframes bar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.draw{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 3.2s ease-in-out infinite}
+@keyframes draw{60%,100%{stroke-dashoffset:0}}
+.blink{animation:blink 3s steps(1) infinite}
+@keyframes blink{50%{opacity:.18}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{from{transform:scale(.4);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.ring{stroke-dasharray:180;animation:ring 3.4s ease-in-out infinite alternate}
+@keyframes ring{from{stroke-dashoffset:170}}
+.fill{animation:fill 4s ease-in-out infinite}
+@keyframes fill{0%,15%{opacity:.08}35%,85%{opacity:.85}100%{opacity:.08}}
+.slide{animation:slide 3s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+
+/* cta */
+.cta{position:relative;overflow:hidden;border:1px solid var(--ln2);border-radius:24px;padding:clamp(24px,4vw,40px);margin:8px 0 28px;background:radial-gradient(120% 140% at 0% 0%,rgba(200,245,66,.14),transparent 50%),radial-gradient(100% 120% at 100% 100%,rgba(155,123,255,.16),transparent 55%),#0B0E14;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta h3{font:700 clamp(22px,3.6vw,32px)/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.cta p{margin:0;color:var(--mu);max-width:50ch}
+.cta .btns{display:flex;gap:10px;flex-wrap:wrap}
+.cta .btn{flex:0 0 auto;padding:0 20px}
+.cta .btn.pri{background:var(--lime)}
+.cta .btn.pri:hover{box-shadow:0 0 30px rgba(200,245,66,.5)}
+footer{color:var(--mu);font-size:12.5px;padding:0 0 36px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--lime);color:#06080C;font-weight:700;padding:11px 17px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.search kbd{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="grid"></div><div class="glow"></div><div class="scan"></div></div>
+
+<div class="wrap">
+  <header>
+    <div class="top">
+      <a class="me" href="https://fahmiadiw.github.io/">
+        <span class="mark">F</span>
+        <span><b>Fahmi Adi Wicaksono</b><small>Data · GIS · Webapp</small></span>
+      </a>
+      <a class="status mono" href="https://fahmiadiw.github.io/"><i></i>Profil saya</a>
+    </div>
+    <div class="hero">
+      <div class="eyebrow mono">// etalase aplikasi</div>
+      <h1>Usaha Anda, <span>tinggal dibuka di HP.</span></h1>
+      <p>Kasir, laporan pemilik, monitoring proyek, sampai peta — dibuat sesuai cara kerja usaha Anda, jalan tanpa install. Silakan coba, datanya contoh.</p>
+    </div>
+  </header>
+
+  <div class="ctl">
+    <label class="search">
+      <span class="pr mono">&gt;</span>
+      <input id="q" type="search" placeholder="cari kasir, proyek, peta…" autocomplete="off" aria-label="Cari aplikasi">
+      <kbd>/</kbd>
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="Filter kategori"></div>
+  </div>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty mono" id="empty">// tidak ada yang cocok — coba kata lain</div>
+
+    <section class="cta">
+      <div>
+        <h3>Punya cara kerja sendiri?<br>Aplikasinya bisa ikut.</h3>
+        <p>Ceritakan alur usaha atau proyek Anda. Saya buatkan demonya dulu — kalau cocok, baru lanjut.</p>
+      </div>
+      <div class="btns" id="ctaBtns"></div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>© 2026 Fahmi Adi Wicaksono · Pringsewu, Lampung</span>
+    <span><a href="https://fahmiadiw.github.io/">fahmiadiw.github.io</a> · <a href="https://linkedin.com/in/fahmiadiw">LinkedIn</a> · <a href="https://github.com/fahmiadiw">GitHub</a></span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== Ubah di sini =====
+   WA: nomor WhatsApp format internasional tanpa "+", mis. "6281234567890". Kosongkan untuk sembunyikan tombol WA. */
+const WA = "";
+const EMAIL = "fahmiadiw@gmail.com";
+
+const CATS = ["Semua","Usaha & Kasir","Proyek & Monitoring","Peta & GIS","Alat Harian"];
+
+/* Untuk menambah aplikasi: salin satu blok {...} dan isi.
+   viz: bars | line | rooms | rings | plots | map | ponds | check  ·  tone: warna aksen kartu */
+const APPS = [
+  {name:"Laju — Pantau Cabang", cat:"Usaha & Kasir", for:"Kepala cabang distributor",
+   desc:"Ruang kendali kepala cabang: angka penting dari semua wilayah dalam satu layar — hanya yang perlu keputusan, detail tetap di tim.",
+   feat:["Penjualan vs target per wilayah","Pelanggan besar & yang perlu perhatian","Nyaman dibuka di HP"],
+   tags:["Distribusi","Dashboard"], url:"https://claude.ai/artifact/FM9CBXHvJAW8ghQpD3yXw1", tone:"#FF8A4C", viz:"bars"},
+  {name:"NadaBox — Kasir Karaoke", cat:"Usaha & Kasir", for:"Pemilik usaha karaoke",
+   desc:"Kasir untuk usaha karaoke: transaksi per room tercatat rapi, pemilik bisa cek rekap tanpa harus di lokasi.",
+   feat:["Transaksi per room","Rekap harian untuk pemilik","Jalan di HP & laptop"],
+   tags:["Kasir","Hiburan"], url:"https://claude.ai/artifact/LTaD6tvYMZpi3Q9KXSwuTJ", tone:"#B18CFF", viz:"rooms"},
+  {name:"Nirina — Resepsionis", cat:"Usaha & Kasir", for:"Homestay & penginapan",
+   desc:"Aplikasi front desk yang dipakai di homestay sungguhan: catat tamu per malam dan pembayarannya langsung dari meja resepsionis.",
+   feat:["Check-in tamu per malam","Tunai, QRIS & bayar di tempat","Login PIN per staf"],
+   tags:["Penginapan","Front desk"], url:"https://claude.ai/artifact/DhD6N3kCTA6w4gWstuvLbi", tone:"#3FE0C5", viz:"rooms"},
+  {name:"Nirina — Laporan Pemilik", cat:"Usaha & Kasir", for:"Pemilik homestay",
+   desc:"Pemilik lihat okupansi dan pemasukan kapan saja, tanpa menunggu laporan manual dari staf.",
+   feat:["Okupansi & pendapatan","Sumber tamu: langsung vs aplikasi","Ringkasan bulanan"],
+   tags:["Penginapan","Laporan"], url:"https://claude.ai/artifact/N4WKL4kZk7c89htNqA69Nw", tone:"#3FE0C5", viz:"line"},
+  {name:"UntungAsli", cat:"Usaha & Kasir", for:"UMKM",
+   desc:"Lihat untung yang sebenarnya, bukan cuma omzet — supaya tahu usaha ini benar-benar menghasilkan atau tidak.",
+   feat:["Untung bersih, bukan omzet","Mudah diisi tiap hari","Jalan di HP"],
+   tags:["UMKM","Keuangan"], url:"https://claude.ai/artifact/QCc9S4AK5Z3c93dwS2RfxY", tone:"#C8F542", viz:"line"},
+  {name:"Tebar Kakao", cat:"Proyek & Monitoring", for:"Pelaksana proyek pembibitan",
+   desc:"Pantau banyak proyek pembibitan kakao di banyak lahan sekaligus: berapa bibit, di mana, dan berapa nilainya saat siap salur.",
+   feat:["Progres bibit per lahan & proyek","Perkiraan nilai bibit siap salur","Ringkas di HP"],
+   tags:["Pertanian","Proyek"], url:"https://fahmiadiw.github.io/tebar-kakao/", tone:"#E8B86A", viz:"rings"},
+  {name:"Tebar — Tiga Peran", cat:"Proyek & Monitoring", for:"Pemilik kolam lele & pekerjanya",
+   desc:"Satu aplikasi, tiga tampilan: pemilik, kepala kolam, dan pekerja masing-masing melihat yang perlu mereka kerjakan.",
+   feat:["Tampilan pemilik, kepala & pekerja","Catatan tebar & pakan per kolam","Dibuat untuk HP"],
+   tags:["Perikanan","Multi-pengguna"], url:"https://claude.ai/artifact/7RJdkWdPfPq6CKGgGzCC3K", tone:"#4DE3FF", viz:"rings"},
+  {name:"Hitung Kavling", cat:"Proyek & Monitoring", for:"Developer & pemilik lahan",
+   desc:"Masukkan ukuran lahan, langsung dapat opsi pembagian kavling — kelihatan berapa unit yang jadi.",
+   feat:["Input panjang & lebar lahan","Opsi pembagian kavling otomatis","Ruko depan & jalan tengah"],
+   tags:["Properti","Kalkulator"], url:"https://claude.ai/artifact/GQTHYfXhEGycen4ios79Ud", tone:"#A9B8D0", viz:"plots"},
+  {name:"Akses Faskes Pringsewu", cat:"Peta & GIS", for:"Dinas, puskesmas & peneliti",
+   desc:"WebGIS jangkauan dan kapasitas fasilitas kesehatan di 131 desa Kabupaten Pringsewu.",
+   feat:["Peta jangkauan per desa","Kapasitas fasilitas kesehatan","Desa dengan akses terjauh"],
+   tags:["Kesehatan","WebGIS"], url:"https://fahmiadiw.github.io/webgis-faskes-pringsewu/", tone:"#FF6B81", viz:"map"},
+  {name:"Tebar GIS — Peta Kolam", cat:"Peta & GIS", for:"Pemilik kolam lele",
+   desc:"Kolam-kolam di lahan digambar di peta — ketuk satu kolam untuk melihat isinya.",
+   feat:["Denah kolam di peta","Ketuk kolam untuk detail","Dibuat untuk HP"],
+   tags:["Perikanan","WebGIS"], url:"https://claude.ai/artifact/NJEQoR7p4GBe3mhp8oXWUB", tone:"#4DE3FF", viz:"ponds"},
+  {name:"Sedekah Tracker", cat:"Alat Harian", for:"Siapa saja",
+   desc:"Catat sedekah cukup dengan nominal dan tanggal, lalu lihat grafiknya dari waktu ke waktu. Untuk motivasi.",
+   feat:["Input nominal & tanggal saja","Grafik dari waktu ke waktu","Data tersimpan di HP sendiri"],
+   tags:["Pribadi"], url:"https://fahmiadiw.github.io/sedekah-tracker/", tone:"#5BE38A", viz:"line"},
+  {name:"Latihan SKD CPNS", cat:"Alat Harian", for:"Pejuang CPNS",
+   desc:"Latihan soal SKD CPNS gratis, bank soalnya terus bertambah.",
+   feat:["Soal TWK, TIU & TKP","Langsung tahu skor","Gratis"],
+   tags:["Edukasi"], url:"https://fahmiadiw.github.io/latihan-skd/", tone:"#FFD25A", viz:"check"}
+];
+
+/* ---------- mini animated visuals ---------- */
+const VIZ = {
+  bars:t=>{let r="";[.55,.8,.45,.95,.7,.6,.88,.5,.75].forEach((h,i)=>{const H=h*78;r+=`<rect class="bar" x="${34+i*30}" y="${112-H}" width="16" height="${H}" rx="3" fill="${t}" opacity="${.35+h*.6}" style="animation-delay:${i*.18}s"/>`});return r+`<path d="M30 112H320" stroke="${t}" stroke-opacity=".4"/>`},
+  line:t=>`<path d="M20 100 C60 96 70 70 110 74 S160 40 200 52 S260 50 320 46" fill="none" stroke="${t}" stroke-width="2.5" class="draw"/><path d="M20 100 C60 96 70 70 110 74 S160 40 200 52 S260 50 320 46 V132 H20Z" fill="${t}" opacity=".08"/><circle cx="320" cy="46" r="4" fill="${t}"/><circle cx="320" cy="46" r="4" fill="${t}" class="pulse"/>`,
+  rooms:t=>{let r="";for(let i=0;i<14;i++){const x=40+(i%7)*40,y=34+Math.floor(i/7)*44;r+=`<rect x="${x}" y="${y}" width="30" height="32" rx="6" fill="${t}" class="fill" style="animation-delay:${(i*0.37)%4}s"/><rect x="${x}" y="${y}" width="30" height="32" rx="6" fill="none" stroke="${t}" stroke-opacity=".35"/>`}return r},
+  rings:t=>[[90,.8],[175,.55],[260,.92]].map(([x,p],i)=>`<circle cx="${x}" cy="68" r="28" fill="none" stroke="${t}" stroke-opacity=".15" stroke-width="7"/><circle cx="${x}" cy="68" r="28" fill="none" stroke="${t}" stroke-width="7" stroke-linecap="round" class="ring" style="stroke-dashoffset:${180-176*p};animation-delay:${i*.4}s" transform="rotate(-90 ${x} 68)"/>`).join(""),
+  plots:t=>{let r=`<rect x="40" y="24" width="280" height="22" rx="3" fill="${t}" opacity=".25"/><rect x="40" y="76" width="280" height="8" fill="${t}" opacity=".15"/>`;for(let i=0;i<10;i++){r+=`<rect x="${40+i*28}" y="50" width="24" height="22" rx="2" fill="${t}" class="fill" style="animation-delay:${i*.25}s"/><rect x="${40+i*28}" y="88" width="24" height="26" rx="2" fill="${t}" class="fill" style="animation-delay:${1+i*.25}s"/>`}return r},
+  map:t=>{const pts=[[70,40],[120,80],[160,50],[210,92],[250,40],[290,74],[100,108],[230,62]];return `<path d="M20 90 Q80 60 140 86 T260 70 T340 90" fill="none" stroke="${t}" stroke-opacity=".25"/><path d="M20 60 Q90 30 150 56 T270 40 T340 56" fill="none" stroke="${t}" stroke-opacity=".18"/>`+pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="10" fill="${t}" opacity=".5" class="pulse" style="animation-delay:${i*.3}s"/><circle cx="${x}" cy="${y}" r="3.5" fill="${t}"/>`).join("")},
+  ponds:t=>[[40,30,70,40],[120,26,60,48],[190,34,80,36],[60,82,90,32],[166,80,54,36],[236,78,70,38]].map(([x,y,w,h],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${t}" opacity=".12" stroke="${t}" stroke-opacity=".5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${t}" class="fill" style="animation-delay:${i*.6}s"/>`).join("")+`<circle r="5" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" path="M75 50 L150 50 L230 52 L105 98 L193 98 L271 97 Z"/></circle>`,
+  check:t=>[0,1,2,3].map(i=>`<rect x="60" y="${22+i*26}" width="240" height="18" rx="5" fill="${t}" opacity=".08"/><rect x="60" y="${22+i*26}" width="${[180,120,210,150][i]}" height="18" rx="5" fill="${t}" class="fill" style="animation-delay:${i*.5}s"/><circle cx="${45}" cy="${31+i*26}" r="6" fill="none" stroke="${t}"/><path d="M42 ${31+i*26} l2.5 2.5 l4 -5" stroke="${t}" fill="none" stroke-width="1.8" class="blink" style="animation-delay:${i*.5}s"/>`).join("")
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cat = "Semua";
+
+const count = c => c === "Semua" ? APPS.length : APPS.filter(a => a.cat === c).length;
+$("#chips").innerHTML = CATS.map(c => `<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<sup>${count(c)}</sup></button>`).join("");
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  cat = b.dataset.c;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+$("#q").addEventListener("input", render);
+addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== $("#q")) { e.preventDefault(); $("#q").focus(); } });
+
+function render(){
+  const q = $("#q").value.trim().toLowerCase();
+  const list = APPS.filter(a =>
+    (cat === "Semua" || a.cat === cat) &&
+    (!q || [a.name,a.desc,a.for,a.cat,...a.tags,...a.feat].join(" ").toLowerCase().includes(q)));
+  $("#grid").innerHTML = list.map((a,i) => {
+    const live = a.url.includes("github.io");
+    return `
+    <article class="card" style="--t:${a.tone};animation-delay:${i*.05}s">
+      <div class="in">
+        <div class="viz">
+          <span class="idx mono">${String(APPS.indexOf(a)+1).padStart(2,"0")} / ${String(APPS.length).padStart(2,"0")}</span>
+          <span class="badge mono ${live?"live":"demo"}">${live?"● live":"demo"}</span>
+          <svg viewBox="0 0 360 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${VIZ[a.viz](a.tone)}</svg>
+        </div>
+        <div class="body">
+          <div><h2>${esc(a.name)}</h2><div class="for mono">${esc(a.for)}</div></div>
+          <p>${esc(a.desc)}</p>
+          <ul class="feat">${a.feat.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+          <div class="act">
+            <a class="btn pri" href="${esc(a.url)}" target="_blank" rel="noopener">Coba demo
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <button class="btn sec" data-share="${esc(a.name)}" aria-label="Kirim link ${esc(a.name)}">
+              <svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Kirim</button>
+          </div>
+        </div>
+      </div>
+    </article>`}).join("");
+  $("#empty").style.display = list.length ? "none" : "block";
+}
+
+/* cursor-follow glow */
+$("#grid").addEventListener("pointermove", e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  c.style.setProperty("--my", (e.clientY - r.top) + "px");
+});
+
+/* Kirim: share sheet di HP (WA, dll.), atau salin link di laptop */
+$("#grid").addEventListener("click", async e => {
+  const b = e.target.closest("[data-share]"); if (!b) return;
+  const a = APPS.find(x => x.name === b.dataset.share);
+  const text = `${a.name} — ${a.desc}\n\nCoba demonya: ${a.url}\n\nAplikasi lain: https://fahmiadiw.github.io/apps/`;
+  if (navigator.share) { try { await navigator.share({title:a.name, text}); } catch(_){} return; }
+  try { await navigator.clipboard.writeText(text); toast("Link disalin — tinggal tempel di WhatsApp"); }
+  catch(_) { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
+});
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200); }
+
+$("#ctaBtns").innerHTML =
+  (WA ? `<a class="btn pri" href="https://wa.me/${WA}?text=${encodeURIComponent("Halo Mas Fahmi, saya lihat etalase aplikasinya. Saya tertarik dibuatkan aplikasi untuk usaha saya.")}" target="_blank" rel="noopener">Chat WhatsApp</a>` : "") +
+  `<a class="btn ${WA ? "sec" : "pri"}" href="mailto:${EMAIL}?subject=${encodeURIComponent("Tanya pembuatan aplikasi")}">Kirim email</a>`;
+
+render();
+</script>
+</body>
+</html>
