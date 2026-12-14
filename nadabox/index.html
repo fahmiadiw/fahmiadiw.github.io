@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Demo NadaBox: kasir karaoke dengan denah room live, timer per room, F&B, checkout, dashboard owner, laba rugi mingguan/bulanan, dan rekap shift kasir. Semua angka contoh.">
+<meta property="og:title" content="NadaBox, kasir karaoke">
+<meta property="og:description" content="Denah room live, tagihan otomatis, laba rugi dan rekap shift kasir. Angka di demo ini contoh.">
+<title>NadaBox · Kasir Karaoke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a karaoke cashier and its owner
+   IDEA the lit room-door board behind a karaoke front desk: each room a glowing key tag
+   PICTURE the live board of 11 rooms, timers running, VIP tags in gold
+   COLOUR night plum ground, coral for rooms in use, gold for VIP, mint for free, amber/red for time running out
+   TYPE Unbounded for names and big timers + Plus Jakarta Sans for everything else
+   LAYOUT top bar, figures strip, VIP row then regular grid; drawer on the right, bottom sheet on phone */
+:root{color-scheme:dark;--bg:#140c1c;--s1:#1e1429;--s2:#291c36;--ln:#3b2a4c;--ink:#f7eff9;--mu:#bba9c8;--co:#ff4f79;--go:#f5c04a;--mi:#34d9a5;--am:#ff9f43;--rd:#ff4d4d;--sk:#72c8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+.lights{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 120%,#3a0f3d 0,transparent 55%),var(--bg)}
+.lights i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.lights i:nth-child(1){background:radial-gradient(circle,rgba(255,79,121,.45),transparent 62%);left:-25vmax;top:-30vmax}
+.lights i:nth-child(2){background:radial-gradient(circle,rgba(114,200,255,.32),transparent 62%);right:-30vmax;top:-10vmax;animation-duration:23s;animation-delay:-6s}
+.lights i:nth-child(3){background:radial-gradient(circle,rgba(245,192,74,.28),transparent 62%);left:20vmax;bottom:-45vmax;animation-duration:27s;animation-delay:-11s}
+.lights b{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px);background-size:22px 22px}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(12vmax,8vmax) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+
+<style>
+.top{background:rgba(24,14,32,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:20}
+.logo{box-shadow:0 0 22px rgba(255,79,121,.75)}
+.brand b{background:linear-gradient(90deg,#ff4f79,#ff9f43 55%,#f5c04a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tick{overflow:hidden;border-top:1px solid var(--ln);background:linear-gradient(90deg,rgba(255,79,121,.18),rgba(114,200,255,.12),rgba(245,192,74,.16));white-space:nowrap}
+.tick div{display:inline-flex;gap:38px;padding:7px 0;animation:mq 38s linear infinite;font-size:13px;font-weight:700}
+.tick span{color:var(--ink)}.tick em{font-style:normal;color:var(--go);margin-right:6px}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.topin{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--co);display:grid;place-items:center}
+.brand b{font:700 19px "Unbounded",sans-serif;letter-spacing:-.02em}
+.brand small{display:block;color:var(--mu);font-size:12.5px;line-height:1.2}
+.clock{font:600 15px "Unbounded",sans-serif}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--ln);border-radius:999px;padding:7px 13px;font-size:13.5px;min-height:38px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--mi)}
+.tabs{display:flex;gap:4px;padding-bottom:10px;overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;border-radius:10px;padding:9px 14px;color:var(--mu);font-weight:700;white-space:nowrap;min-height:42px}
+.tabs button[aria-selected=true]{background:var(--s2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--co)}
+.sample{color:var(--mu);font-size:13px;margin:14px 0 0}
+</style>
+<header class="top">
+  <div class="wrap topin">
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="2" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div>
+      <div><b>NadaBox</b><small>Karaoke Keluarga · Pringsewu</small></div>
+    </div>
+    <span class="clock num" id="clock">--:--</span>
+    <span class="chip"><i></i><span id="kasir">Kasir: Cinta</span></span>
+  </div>
+  <nav class="wrap tabs" role="tablist">
+    <button role="tab" data-tab="room" aria-selected="true">Denah room</button>
+    <button role="tab" data-tab="owner" aria-selected="false">Dashboard</button>
+    <button role="tab" data-tab="pnl" aria-selected="false">Laba rugi</button>
+    <button role="tab" data-tab="shift" aria-selected="false">Shift &amp; log</button>
+  </nav>
+  <div class="tick" aria-hidden="true"><div id="tick"></div></div>
+</header>
+
+<style>
+.view{display:none;padding-bottom:60px}.view.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0 22px}
+.st{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.st span{color:var(--mu);font-size:13px}
+.st b{display:block;font:700 clamp(20px,2.4vw,26px) "Unbounded",sans-serif;letter-spacing:-.02em;margin-top:4px}
+.st.alert b{color:var(--am)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.sec h2{font:700 18px "Unbounded",sans-serif;margin:0;letter-spacing:-.01em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mu);font-size:13px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c)}
+.grid{display:grid;gap:12px;margin-bottom:26px}
+.gv{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.room{--c:var(--mi);text-align:left;background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s;min-height:168px}
+.room:hover{transform:translateY(-2px);border-color:var(--c)}
+.room .rt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;background:color-mix(in srgb,var(--c) 16%,var(--s1));border-bottom:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.rn{font:700 15px "Unbounded",sans-serif;letter-spacing:-.01em}
+.tag{font-size:12px;font-weight:700;color:var(--c);white-space:nowrap}
+.vip .rn{color:var(--go)}
+.vip{border-color:color-mix(in srgb,var(--go) 40%,var(--ln));background:linear-gradient(160deg,color-mix(in srgb,var(--go) 9%,var(--s1)),var(--s1) 60%)}
+.rb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.big{font:700 clamp(24px,3vw,30px) "Unbounded",sans-serif;letter-spacing:-.03em;line-height:1.05}
+.big.dim{font-size:18px;color:var(--mu);font-weight:500}
+.bar{height:6px;border-radius:9px;background:var(--s2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mu);font-size:13px;margin-top:auto}
+.meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta b{color:var(--ink)}
+.s-busy{--c:var(--co)}.s-warn{--c:var(--am)}.s-over{--c:var(--rd)}.s-clean{--c:var(--sk)}
+.s-over{border-color:var(--rd)}
+.room{background:rgba(30,20,41,.88)}
+.s-busy,.s-warn,.s-over{border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent),0 10px 34px -10px color-mix(in srgb,var(--c) 75%,transparent)}
+.s-busy .big,.s-warn .big,.s-over .big{text-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+.s-busy .rt,.s-warn .rt,.s-over .rt{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 38%,var(--s1)),color-mix(in srgb,var(--c) 10%,var(--s1)))}
+.s-over{animation:alarm 1.2s ease-in-out infinite alternate}
+@keyframes alarm{from{box-shadow:0 0 0 1px rgba(255,77,77,.3),0 8px 26px -10px rgba(255,77,77,.5)}to{box-shadow:0 0 0 2px rgba(255,77,77,.8),0 10px 40px -6px rgba(255,77,77,.9)}}
+.vip{background:linear-gradient(160deg,rgba(245,192,74,.16),rgba(30,20,41,.9) 60%)}
+.vip.s-free,.vip.s-clean{box-shadow:0 0 26px -12px var(--go)}
+.st{background:rgba(30,20,41,.85);position:relative;overflow:hidden}
+.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--co),var(--am),var(--go),var(--sk))}
+.panel{background:rgba(30,20,41,.88)!important}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-right:6px}
+.eq i{width:3px;background:var(--c);border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{from{height:3px}to{height:12px}}
+</style>
+<main>
+<style>
+.stats2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 12px}
+.stats2 .st{padding:10px 14px;border-radius:14px}
+.stats2 .st b{font-size:clamp(17px,2vw,22px);margin-top:2px}
+.map{background:rgba(20,12,28,.86);border:1px solid var(--ln);border-radius:20px;padding:12px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:2px 4px 10px}
+.mhead h2{font:700 16px "Unbounded",sans-serif;margin:0}
+.lgd{display:flex;gap:6px;flex-wrap:wrap}
+.lgd span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,var(--s2));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);white-space:nowrap}
+.lgd span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.plan{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) 44px minmax(0,1fr);gap:7px;height:clamp(420px,calc(100svh - 300px),680px);padding:9px;border:2px solid #4b3b5e;border-radius:14px;background:linear-gradient(rgba(114,200,255,.06) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(114,200,255,.06) 1px,transparent 1px) 0 0/22px 22px,#150d1d}
+.cell{--c:var(--mi);grid-column:var(--gc);grid-row:var(--gr);position:relative;padding:0;text-align:left;border-radius:10px;border:2px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 13%,#1c1226);container-type:size;transition:transform .15s}
+.cell.s-busy{--c:var(--co)}.cell.s-warn{--c:var(--am)}.cell.s-over{--c:var(--rd)}.cell.s-clean{--c:var(--sk)}
+.cell:hover{transform:scale(1.015);z-index:2}
+.cell.s-busy,.cell.s-warn,.cell.s-over{background:color-mix(in srgb,var(--c) 24%,#1c1226)}
+.cell.vip{border-width:2px;outline:1px dashed color-mix(in srgb,var(--go) 55%,transparent);outline-offset:-6px}
+.ci{position:absolute;inset:0;padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ch .rn{font:700 13.5px "Unbounded",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip .rn{color:var(--go)}
+.ch .tag{font-size:11.5px;font-weight:800;color:var(--c);white-space:nowrap}
+.cell .big{font:700 clamp(15px,min(14cqi,24cqh),42px) "Unbounded",sans-serif;letter-spacing:-.03em;margin-top:2px;white-space:nowrap}
+.cell .big.dim{font-size:clamp(13px,9cqi,18px);font-weight:500;color:var(--mu)}
+.cell .g{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .amt{font-size:13px;font-weight:800;white-space:nowrap}
+.cell .bar{margin-top:auto;height:5px}
+.door{position:absolute;width:22%;height:5px;left:39%;bottom:-6px;background:var(--c);border-radius:3px;box-shadow:0 0 8px var(--c)}
+.cell:not(.vip) .door{bottom:auto;top:-6px}
+@container (max-width:150px){.ch .tag{display:none}}
+@container (max-width:130px){.cell .amt,.cell .g{font-size:11.5px}}
+@container (max-height:100px){.cell .g{display:none}}
+@container (max-height:78px){.cell .amt{display:none}}
+@container (max-height:60px){.cell .bar{display:none}.cell .big{font-size:14px}}
+.fac{grid-column:var(--gc);grid-row:var(--gr);border:2px dashed #4b3b5e;border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--mu);font-size:12.5px;font-weight:700;padding:6px;line-height:1.3}
+.fac.lobby{border-style:solid;border-color:color-mix(in srgb,var(--co) 45%,#4b3b5e);background:rgba(255,79,121,.07)}
+.fac small{display:block;font-weight:500;font-size:12px}
+.cor{grid-column:var(--gc);grid-row:var(--gr);position:relative;display:grid;place-items:center;color:var(--mu);font-size:12px;font-weight:700}
+.cor::before{content:"";position:absolute;left:2%;right:2%;top:50%;border-top:2px dashed #4b3b5e}
+.cor span{position:relative;background:#150d1d;padding:0 10px}
+.mfoot{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;color:var(--mu);font-size:12.5px;padding:10px 4px 2px}
+.north{font:700 12px "Unbounded",sans-serif;color:var(--ink);border:1px solid var(--ln);border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.scale{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.scale i{display:inline-block;width:46px;height:6px;border:2px solid var(--mu);border-top:0}
+@media(max-width:900px){
+.plan{grid-template-columns:minmax(0,1.15fr) 30px minmax(0,1fr);grid-template-rows:repeat(28,minmax(0,1fr)) 58px;height:clamp(600px,calc(100svh - 190px),860px)}
+.cell,.fac,.cor{grid-column:var(--mc);grid-row:var(--mr)}
+.door{width:5px;height:22%;top:39%;left:auto;right:-6px;bottom:auto}
+.cell:not(.vip) .door{right:auto;left:-6px;top:39%}
+.cor::before{left:50%;right:auto;top:2%;bottom:2%;border-top:0;border-left:2px dashed #4b3b5e}
+.cor span{writing-mode:vertical-rl;padding:10px 0}
+}
+@media(max-width:600px){.stats2{grid-template-columns:repeat(2,minmax(0,1fr))}.map{padding:8px;border-radius:16px}.plan{gap:5px;padding:6px}}
+</style>
+<section class="view on wrap" id="v-room">
+  <div class="stats2" id="stats"></div>
+  <div class="map">
+    <div class="mhead"><h2>Denah lantai 1</h2><div class="lgd" id="lgd"></div></div>
+    <div class="plan" id="plan"></div>
+    <div class="mfoot"><span class="north">U</span><span class="scale"><i></i>5 m</span><span>Ketuk room untuk check-in, pesanan, perpanjang, atau checkout. Data contoh untuk demo.</span></div>
+  </div>
+</section>
+
+<style>
+.ohead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:16px;margin:18px 0 16px}
+.panel{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.panel h3{margin:0 0 4px;font-size:15px}
+.panel p.sub{margin:0 0 14px;color:var(--mu);font-size:13px}
+.hero b{display:block;font:700 clamp(30px,4vw,44px) "Unbounded",sans-serif;letter-spacing:-.03em;margin:6px 0}
+.hero .up{color:var(--mi);font-weight:700}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--ln)}
+.kp span{color:var(--mu);font-size:12.5px}.kp b{display:block;font-size:17px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:22px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.col i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:color-mix(in srgb,var(--co) 45%,var(--s2));position:relative}
+.col.hl i{background:var(--co)}
+.col i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;color:var(--mu);white-space:nowrap;padding-bottom:3px}
+.col.hl i em{color:var(--ink);font-weight:700}
+.col small{color:var(--mu);font-size:12px;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.hrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.hrow .tr{height:10px;background:var(--s2);border-radius:9px;overflow:hidden}
+.hrow .tr i{display:block;height:100%;border-radius:9px;background:var(--co)}
+.hrow.v .tr i{background:var(--go)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mu);font-weight:600;font-size:12.5px;padding:8px 6px;border-bottom:1px solid var(--ln)}
+td{padding:9px 6px;border-bottom:1px solid color-mix(in srgb,var(--ln) 60%,transparent)}
+td.r,th.r{text-align:right}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--s2)}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.ohead,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cols{height:160px;gap:3px}.col i em{font-size:10.5px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mu)}}
+</style>
+<section class="view wrap" id="v-owner">
+  <p class="sample">Tampilan yang dibuka owner dari HP. Angka hari ini ikut berubah tiap checkout; data minggu lalu adalah contoh.</p>
+  <div class="ohead">
+    <div class="panel hero" id="hero"></div>
+    <div class="panel">
+      <h3>Omzet 7 hari terakhir</h3>
+      <p class="sub">Jumat–Minggu menyumbang porsi terbesar; hari ini masih berjalan.</p>
+      <div class="cols" id="week"></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>Omzet per room hari ini</h3><p class="sub">Termasuk tagihan room yang masih berjalan.</p><div id="perroom"></div></div>
+    <div class="panel"><h3>Okupansi per jam</h3><p class="sub">Rata-rata 7 hari, % dari 11 room terpakai.</p><div class="cols" id="hours"></div></div>
+  </div>
+  <div class="panel"><h3>Transaksi hari ini</h3><p class="sub">Setiap checkout tercatat otomatis dengan nama kasir.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Jam</th><th>Room</th><th>Tamu</th><th class="r">Durasi</th><th class="r">F&amp;B</th><th class="r">Total</th><th>Bayar</th></tr></thead><tbody id="txb"></tbody></table></div>
+  </div>
+</section>
+
+<style>
+.pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 16px}
+.seg{display:inline-flex;background:var(--s2);border:1px solid var(--ln);border-radius:13px;padding:4px}
+.seg button{border:0;background:none;border-radius:10px;padding:8px 14px;font-weight:700;color:var(--mu);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff;box-shadow:0 0 18px rgba(255,79,121,.6)}
+.nav{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.nav button{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--s2);font-size:18px}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav b{min-width:12em;text-align:center;font-weight:800}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;margin-bottom:16px}
+.net b.big2{display:block;font:700 clamp(30px,4vw,46px) "Unbounded",sans-serif;letter-spacing:-.03em;margin:6px 0;color:var(--go);text-shadow:0 0 24px rgba(245,192,74,.5)}
+.net b.big2.neg{color:var(--rd);text-shadow:none}
+.chg{font-weight:800}.chg.up{color:var(--mi)}.chg.dn{color:var(--rd)}
+.dcols{display:flex;align-items:flex-end;gap:4px;height:210px;padding-top:24px}
+.dc{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.dc .b{width:100%;max-width:48px;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--co) 55%,var(--s2));position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:visible}
+.dc .b u{display:block;background:var(--go);border-radius:0 0 3px 3px;box-shadow:0 0 14px rgba(245,192,74,.55)}
+.dc .b em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:11.5px;color:var(--mu);white-space:nowrap;padding-bottom:3px}
+.mo .b em{display:none}
+.dc small{color:var(--mu);font-size:11.5px;white-space:nowrap;height:1.3em}
+.dc.fut .b{background:repeating-linear-gradient(45deg,var(--s2) 0 4px,transparent 4px 8px);height:6%!important}
+.dc.today .b{background:var(--co);box-shadow:0 0 18px rgba(255,79,121,.6)}
+.lg{display:flex;gap:16px;flex-wrap:wrap;color:var(--mu);font-size:13px;margin-top:10px}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.pl td{padding:8px 6px}
+.pl .h td{font-weight:800;padding-top:14px;color:var(--ink);border-bottom:1px solid var(--ln)}
+.pl .ind td:first-child{padding-left:18px;color:var(--mu)}
+.pl .sum td{font-weight:800;background:var(--s2)}
+.pl .fin td{font:700 16px "Unbounded",sans-serif;color:var(--go);background:color-mix(in srgb,var(--go) 12%,var(--s1))}
+.pl .neg{color:var(--rd)}
+.ex{margin-top:16px}
+.ex summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.exg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 14px}
+.exg .fld{margin-top:8px}
+@media(max-width:820px){.pg{grid-template-columns:minmax(0,1fr)}.nav{margin-left:0}}
+@media(max-width:600px){.dcols{gap:2px;height:180px}.dc .b em{display:none}.nav b{min-width:0;flex:1}.nav{width:100%}}
+</style>
+<section class="view wrap" id="v-pnl">
+  <div class="pbar">
+    <div class="seg"><button data-per="w" aria-pressed="true">Mingguan</button><button data-per="m" aria-pressed="false">Bulanan</button></div>
+    <div class="nav"><button id="pPrev" aria-label="Periode sebelumnya">‹</button><b id="pLbl" class="num"></b><button id="pNext" aria-label="Periode berikutnya">›</button></div>
+  </div>
+  <div class="pg">
+    <div class="panel net" id="pHero"></div>
+    <div class="panel"><h3 id="pChT">Pendapatan harian</h3><p class="sub">Batang penuh = pendapatan, bagian emas = laba bersih hari itu.</p><div class="dcols" id="pCh"></div>
+      <div class="lg"><span style="--c:color-mix(in srgb,var(--co) 55%,var(--s2))">Pendapatan</span><span style="--c:var(--go)">Laba bersih</span><span style="--c:var(--co)">Hari ini</span></div></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>Laporan laba rugi</h3><p class="sub" id="pSub"></p><div class="scroll"><table class="pl"><tbody id="pTb"></tbody></table></div>
+      <button class="btn alt w" id="pCopy">Salin ringkasan untuk WhatsApp</button></div>
+    <div class="panel"><h3>Dari mana uangnya, ke mana perginya</h3><p class="sub">Komposisi pendapatan dan biaya periode ini.</p><div id="pMix"></div>
+      <details class="ex"><summary>Atur biaya bulanan &amp; HPP</summary><div class="exg" id="pEx"></div></details></div>
+  </div>
+  <p class="sample">Riwayat sebelum hari ini adalah data contoh; hari ini diambil dari transaksi kasir. Pajak hiburan (PBJT) dipungut dari tamu dan disetor terpisah, jadi tidak dihitung sebagai pendapatan.</p>
+</section>
+
+<style>
+.shg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:18px}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--ln)}
+.ln span{color:var(--mu)}
+.ln.tot{border:0;font-weight:800;font-size:16px}
+.fld{display:block;margin-top:14px;font-size:13.5px;color:var(--mu)}
+.fld input{display:block;width:100%;margin-top:6px;font:600 16px "Plus Jakarta Sans",sans-serif;background:var(--s2);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;min-height:46px}
+.diff{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--s2);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:13px;border:0;background:var(--co);color:#fff;font-weight:800}
+.btn.alt{background:var(--s2);color:var(--ink);border:1px solid var(--ln)}
+.btn.go{background:var(--mi);color:#08281e}
+.btn.w{width:100%;margin-top:14px}
+.log td:first-child{white-space:nowrap;color:var(--mu)}
+.k{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--c,var(--mu))}
+@media(max-width:820px){.shg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view wrap" id="v-shift">
+  <div class="shg">
+    <div class="panel">
+      <h3>Tutup shift kasir</h3><p class="sub">Uang di laci dicocokkan dengan catatan sistem. Selisih langsung kelihatan oleh owner.</p>
+      <div id="shiftl"></div>
+      <label class="fld" for="cash">Uang fisik di laci (hitung manual)<input id="cash" inputmode="numeric" placeholder="contoh: 1.250.000"></label>
+      <div class="diff" id="diff">Masukkan jumlah uang di laci untuk melihat selisih.</div>
+      <button class="btn w" id="closeShift">Tutup shift &amp; kirim ke owner</button>
+    </div>
+    <div class="panel">
+      <h3>Log aktivitas</h3><p class="sub">Check-in, perpanjangan, pesanan, dan checkout. Kasir tidak bisa menghapus log.</p>
+      <div class="scroll"><table class="log"><tbody id="logb"></tbody></table></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(8,4,12,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--s1);border-left:1px solid var(--ln);z-index:31;transform:translateX(102%);transition:transform .25s;display:flex;flex-direction:column}
+.dr{visibility:hidden;transition:transform .25s,visibility 0s .25s}.dr.on{transition:transform .25s}.dr.on{transform:none;visibility:visible}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--ln)}
+.dh h2{margin:0;font:700 22px "Unbounded",sans-serif;letter-spacing:-.02em}
+.dh p{margin:2px 0 0;color:var(--mu);font-size:13.5px}
+.x{background:var(--s2);border:1px solid var(--ln);border-radius:12px;width:44px;height:44px;flex:none;font-size:20px}
+.db{padding:16px 20px 24px;overflow-y:auto;flex:1}
+.live{background:var(--s2);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.live .big{font-size:36px}
+.live small{color:var(--mu)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.row2 .btn{flex:1}
+.dl{font-weight:800;font-size:14px;margin:18px 0 8px}
+.durs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.durs button{min-height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--s2);font-weight:700}
+.durs button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;min-height:52px;font-size:13.5px}
+.mi small{display:block;color:var(--mu);font-size:12px}
+.mi b{flex:none;width:28px;height:28px;border-radius:9px;background:var(--co);display:grid;place-items:center;color:#fff}
+.ord{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.ord span{flex:1}
+.ord button{width:30px;height:30px;border-radius:9px;border:1px solid var(--ln);background:var(--s2)}
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pays button{min-height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--s2);font-weight:700}
+.pays button[aria-pressed=true]{border-color:var(--mi);color:var(--mi)}
+.rcpt{background:#fbf7ee;color:#1d1620;border-radius:6px;padding:18px;font:13.5px/1.6 ui-monospace,Menlo,monospace}
+.rcpt .ln{border-color:#cfc6b8}.rcpt .ln span{color:#5b5060}
+.rcpt h4{margin:0 0 6px;text-align:center;font:700 15px "Unbounded",sans-serif}
+.empty{color:var(--mu);font-size:13.5px;padding:6px 0}
+@media(max-width:600px){.top{position:static}.dr{top:auto;width:100%;max-height:90svh;border-left:0;border-top:1px solid var(--ln);border-radius:22px 22px 0 0;transform:translateY(102%)}.dr.on{transform:none}.durs{grid-template-columns:repeat(2,1fr)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);font-weight:700;padding:11px 18px;border-radius:12px;z-index:40;transition:transform .25s;max-width:calc(100% - 32px)}
+.toast{visibility:hidden}.toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="dr" id="dr" aria-label="Detail room"><div class="dh"><div><h2 id="dt"></h2><p id="ds"></p></div><button class="x" id="dx" aria-label="Tutup">×</button></div><div class="db" id="db"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const M=60000;
+const speed=600,vt0=Date.now(),rt0=Date.now();
+const now=()=>vt0+(Date.now()-rt0)*speed;
+const kasir=t=>{const h=new Date(t).getHours();return h>=11&&h<19?'Cinta':'Angel'};
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const dur=ms=>{const a=Math.abs(ms),h=Math.floor(a/3600000),m=Math.floor(a%3600000/M);return h+':'+String(m).padStart(2,'0')};
+const weekend=t=>[0,5,6].includes(new Date(t).getDay());
+const RATE={vip:[150000,200000],reg:[60000,80000]};
+const rate=(r,t)=>RATE[r.vip?'vip':'reg'][weekend(t||now())?1:0];
+const MENU=[{id:'air',n:'Air mineral',p:8000},{id:'teh',n:'Teh botol',p:10000},{id:'soda',n:'Soft drink',p:15000},{id:'kopi',n:'Kopi susu',p:18000},{id:'jus',n:'Jus jeruk',p:20000},{id:'kentang',n:'Kentang goreng',p:25000},{id:'mie',n:'Mie goreng',p:22000},{id:'nasi',n:'Nasi goreng',p:30000},{id:'buah',n:'Piring buah',p:45000},{id:'platter',n:'Snack platter',p:55000}];
+const P=Object.fromEntries(MENU.map(m=>[m.id,m]));
+const T=now();
+const mk=(id,name,vip)=>({id,name,vip,cap:vip?'s/d 20 orang':'s/d 8 orang',status:'free',guest:'',start:0,end:0,booked:0,items:{}});
+const rooms=[mk('V1','VIP 1',1),mk('V2','VIP 2',1),mk('V3','VIP 3',1),mk('V4','VIP 4',1)];
+for(let i=1;i<=7;i++)rooms.push(mk('R'+i,'Reguler '+i,0));
+const R=id=>rooms.find(r=>r.id===id);
+const busy=(id,g,booked,ago,items)=>Object.assign(R(id),{status:'busy',guest:g,booked,start:T-ago*M,end:T-ago*M+booked*M,items});
+busy('V1','Keluarga Hendra',180,75,{kopi:3,kentang:2,air:6});
+busy('V2','Arisan Bu Lina',120,112,{teh:8,buah:2,platter:1});
+busy('R1','Dimas & teman',60,63,{soda:4});
+busy('R2','Sinta',120,20,{jus:2});
+busy('R4','Tim Marketing CV Maju',120,50,{kopi:5,mie:3,air:5});
+busy('R6','Rizky',60,31,{});
+Object.assign(R('V3'),{status:'clean',cleanAt:T});
+const tx=[
+{t:T-150*M,room:'Reguler 3',guest:'Andi',min:60,room$:80000,fnb:30000,pay:'Tunai'},
+{t:T-128*M,room:'VIP 3',guest:'Ultah Naila',min:120,room$:400000,fnb:265000,pay:'QRIS'},
+{t:T-96*M,room:'Reguler 5',guest:'Yoga',min:90,room$:120000,fnb:45000,pay:'Tunai'},
+{t:T-61*M,room:'Reguler 7',guest:'Komunitas Vespa',min:120,room$:160000,fnb:118000,pay:'Debit'},
+{t:T-34*M,room:'Reguler 3',guest:'Fitri',min:60,room$:80000,fnb:18000,pay:'Tunai'}];
+const log=[
+{t:T-112*M,txt:'Check-in VIP 2 · Arisan Bu Lina · 2 jam',c:'var(--mi)'},
+{t:T-96*M,txt:'Checkout Reguler 5 · Rp 165.000 tunai',c:'var(--co)'},
+{t:T-75*M,txt:'Check-in VIP 1 · Keluarga Hendra · 3 jam',c:'var(--mi)'},
+{t:T-63*M,txt:'Check-in Reguler 1 · Dimas & teman · 1 jam',c:'var(--mi)'},
+{t:T-50*M,txt:'Check-in Reguler 4 · Tim Marketing CV Maju · 2 jam',c:'var(--mi)'},
+{t:T-40*M,txt:'Pesanan VIP 2 · Piring buah ×2',c:'var(--go)'},
+{t:T-34*M,txt:'Checkout Reguler 3 · Rp 98.000 tunai',c:'var(--co)'},
+{t:T-31*M,txt:'Check-in Reguler 6 · Rizky · 1 jam',c:'var(--mi)'},
+{t:T-20*M,txt:'Check-in Reguler 2 · Sinta · 2 jam',c:'var(--mi)'}];
+const addLog=(txt,c)=>log.push({t:now(),txt,c});
+
+const fnb=r=>Object.entries(r.items).reduce((s,[k,q])=>s+P[k].p*q,0);
+const overBlocks=r=>r.status==='busy'&&now()>r.end?Math.ceil((now()-r.end)/(15*M)):0;
+const roomCost=r=>rate(r,r.start)*r.booked/60;
+const overCost=r=>overBlocks(r)*rate(r,r.start)/4;
+const total=r=>roomCost(r)+overCost(r)+fnb(r);
+const state=r=>{if(r.status!=='busy')return r.status;const left=r.end-now();return left<0?'over':left<=30*M?'warn':'busy'};
+const LBL={free:'Kosong',busy:'Terpakai',warn:'Hampir habis',over:'Waktu habis',clean:'Dibersihkan'};
+const txTotal=t=>t.room$+t.fnb;
+
+const POS={};
+rooms.filter(r=>r.vip).forEach((r,i)=>POS[r.id]=[`${1+6*i} / ${7+6*i}`,'1','1',`${1+6*i} / ${7+6*i}`]);
+rooms.filter(r=>!r.vip).forEach((r,j)=>POS[r.id]=[`${1+3*j} / ${4+3*j}`,'3','3',`${1+4*j} / ${5+4*j}`]);
+const pos=([gc,gr,mc,mr])=>`--gc:${gc};--gr:${gr};--mc:${mc};--mr:${mr}`;
+function card(r){
+  const s=state(r);let b;
+  if(r.status==='busy'){
+    const left=r.end-now(),pct=Math.min(100,(now()-r.start)/(r.end-r.start)*100);
+    b=`<div class="big num">${left<0?'+'+dur(left):dur(left)}</div><div class="g"><span class="eq"><i></i><i></i><i></i></span>${esc(r.guest)}</div><div class="amt num">${rp(total(r))}</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  }else if(r.status==='clean'){
+    b=`<div class="big dim">Dibersihkan</div><div class="g">Ketuk jika sudah siap</div>`;
+  }else{
+    b=`<div class="big dim">Kosong</div><div class="g">${r.cap}</div><div class="amt num">${rp(rate(r))}/jam</div>`;
+  }
+  return `<button class="cell s-${s} ${r.vip?'vip':''}" data-id="${r.id}" style="${pos(POS[r.id])}" aria-label="${r.name}, ${LBL[s]}"><span class="door"></span><span class="ci"><span class="ch"><span class="rn">${r.name}</span><span class="tag">${LBL[s]}</span></span>${b}</span></button>`;
+}
+const FAC=`<div class="fac" style="${pos(['25 / 29','1','1','25 / 29'])}">Toilet</div><div class="cor" style="${pos(['1 / 29','2','2','1 / 29'])}"><span>Lorong</span></div><div class="fac lobby" style="${pos(['22 / 29','3','1 / 4','29'])}"><div>Lobby &amp; kasir<small>Pintu masuk</small></div></div>`;
+function renderRooms(){
+  $('#plan').innerHTML=rooms.map(card).join('')+FAC;
+  const used=rooms.filter(r=>r.status==='busy'),act=rooms.filter(r=>['warn','over','clean'].includes(state(r))).length;
+  const inn=tx.reduce((s,t)=>s+txTotal(t),0),run=used.reduce((s,r)=>s+total(r),0);
+  $('#stats').innerHTML=[['Room terpakai',`${used.length} / ${rooms.length}`],['Omzet masuk',rp(inn)],['Tagihan berjalan',rp(run)],['Perlu tindakan',act+' room',act?'alert':'']].map(([a,b,c])=>`<div class="st ${c||''}"><span>${a}</span><b class="num">${b}</b></div>`).join('');
+  const cnt=k=>rooms.filter(r=>state(r)===k).length;
+  $('#lgd').innerHTML=[['free','Kosong','--mi'],['busy','Terpakai','--co'],['warn','Hampir habis','--am'],['over','Waktu habis','--rd'],['clean','Dibersihkan','--sk']].map(([k,l,c])=>`<span style="--c:var(${c})">${l} ${cnt(k)}</span>`).join('');
+}
+
+let sel=null,mode='main',pick=120,pay='Tunai',pending=null;
+function openRoom(id){sel=id;mode='main';pick=120;$('#dr').classList.add('on');$('#scrim').classList.add('on');renderDrawer()}
+function closeDr(){sel=null;$('#dr').classList.remove('on');$('#scrim').classList.remove('on')}
+function liveHTML(r){
+  const left=r.end-now(),ob=overBlocks(r);
+  return `<div class="live"><small>${left<0?'Lewat waktu':'Sisa waktu'}</small><div class="big num" style="color:${left<0?'var(--rd)':left<=30*M?'var(--am)':'var(--ink)'}">${left<0?'+':''}${dur(left)}</div><small class="num">Mulai ${hm(r.start)} · selesai ${hm(r.end)} · paket ${r.booked/60} jam</small></div>
+  <div class="ln"><span>Sewa room (${r.booked/60} jam × ${rp(rate(r,r.start))})</span><b class="num">${rp(roomCost(r))}</b></div>
+  ${ob?`<div class="ln"><span style="color:var(--rd)">Overtime otomatis (${ob} × 15 menit)</span><b class="num">${rp(overCost(r))}</b></div>`:''}
+  <div class="ln"><span>Makanan &amp; minuman</span><b class="num">${rp(fnb(r))}</b></div>
+  <div class="ln tot"><span style="color:var(--ink)">Total sementara</span><b class="num">${rp(total(r))}</b></div>`;
+}
+function renderDrawer(){
+  if(!sel)return;const r=R(sel);
+  $('#dt').textContent=r.name;
+  $('#ds').textContent=r.status==='busy'?r.guest+' · '+r.cap:(r.vip?'Room VIP · ':'Room reguler · ')+r.cap;
+  let h='';
+  if(r.status==='free'){
+    const rt=rate(r);
+    h=`<label class="fld" for="gName" style="margin-top:0">Nama tamu / rombongan<input id="gName" placeholder="contoh: Keluarga Budi"></label>
+    <div class="dl">Durasi paket</div><div class="durs">${[60,120,180,240].map(m=>`<button data-dur="${m}" aria-pressed="${m===pick}">${m/60} jam</button>`).join('')}</div>
+    <div class="live" style="margin-top:16px"><div class="ln"><span>Tarif ${weekend(now())?'akhir pekan (Jum–Min)':'hari biasa'}</span><b class="num">${rp(rt)}/jam</b></div><div class="ln tot"><span style="color:var(--ink)">Estimasi sewa</span><b class="num">${rp(rt*pick/60)}</b></div><small>Lewat waktu ditagih otomatis per 15 menit.</small></div>
+    <button class="btn go w" id="checkin">Check-in &amp; mulai timer</button>`;
+  }else if(r.status==='clean'){
+    h=`<div class="live"><div class="big dim" style="font-size:20px">Room sedang dibersihkan</div><small>Room tidak bisa dipesan sampai ditandai siap.</small></div><button class="btn go w" id="ready">Tandai siap dipakai</button>`;
+  }else if(mode==='main'){
+    const ord=Object.entries(r.items).filter(([,q])=>q>0);
+    h=`<div id="live">${liveHTML(r)}</div>
+    <div class="row2"><button class="btn alt" data-ext="30">+30 menit</button><button class="btn alt" data-ext="60">+1 jam</button></div>
+    <div class="dl">Pesanan room ini</div>${ord.length?ord.map(([k,q])=>`<div class="ord"><span>${P[k].n} <span style="color:var(--mu)">× ${q}</span></span><b class="num">${rp(P[k].p*q)}</b><button data-dec="${k}" aria-label="Kurangi">−</button></div>`).join(''):'<div class="empty">Belum ada pesanan.</div>'}
+    <div class="dl">Tambah makanan &amp; minuman</div><div class="menu">${MENU.map(m=>`<button class="mi" data-add="${m.id}"><span>${m.n}<small class="num">${rp(m.p)}</small></span><b>+</b></button>`).join('')}</div>
+    <button class="btn w" id="toPay">Checkout &amp; bayar</button>`;
+  }else if(mode==='pay'){
+    h=`<div class="live"><small>Total dibayar</small><div class="big num">${rp(pending.tot)}</div><small class="num">Dikunci pukul ${hm(pending.t)} · durasi ${Math.round((pending.t-r.start)/M)} menit</small></div>
+    <div class="dl">Metode bayar</div><div class="pays">${['Tunai','QRIS','Debit'].map(p=>`<button data-pay="${p}" aria-pressed="${p===pay}">${p}</button>`).join('')}</div>
+    ${pay==='Tunai'?`<label class="fld" for="paid">Uang diterima<input id="paid" inputmode="numeric" placeholder="${Math.ceil(pending.tot/50000)*50000}"></label><div class="diff" id="chg">Kembalian: –</div>`:`<div class="live" style="margin-top:14px"><small>${pay==='QRIS'?'Tamu scan QRIS di meja kasir, lalu konfirmasi setelah notifikasi masuk.':'Gesek kartu di mesin EDC, lalu konfirmasi.'}</small></div>`}
+    <div class="row2" style="margin-top:14px"><button class="btn alt" id="back">Kembali</button><button class="btn go" id="confirm">Konfirmasi bayar</button></div>`;
+  }else{
+    const t=pending.tx;
+    h=`<div class="rcpt"><h4>NadaBox Karaoke</h4><div style="text-align:center;color:#5b5060">Struk ${r.name} · ${hm(t.t)} · Kasir ${kasir(t.t)}</div>
+    <div class="ln"><span>${esc(t.guest)}</span><span>${t.min} menit</span></div>
+    <div class="ln"><span>Sewa room</span><b class="num">${rp(t.room$)}</b></div><div class="ln"><span>F&amp;B</span><b class="num">${rp(t.fnb)}</b></div>
+    <div class="ln tot"><span style="color:#1d1620">TOTAL</span><b class="num">${rp(txTotal(t))}</b></div><div style="text-align:center">Dibayar ${t.pay} · Terima kasih!</div></div>
+    <button class="btn alt w" id="copyR">Salin struk (kirim via WhatsApp)</button><button class="btn go w" id="done" style="margin-top:8px">Selesai</button>`;
+  }
+  $('#db').innerHTML=h;
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+$('#db').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!sel)return;const r=R(sel);
+  if(b.dataset.dur){pick=+b.dataset.dur;renderDrawer();return}
+  if(b.id==='checkin'){const g=$('#gName').value.trim()||'Tamu walk-in';Object.assign(r,{status:'busy',guest:g,booked:pick,start:now(),end:now()+pick*M,items:{}});addLog(`Check-in ${r.name} · ${g} · ${pick/60} jam`,'var(--mi)');toast(`${r.name} mulai, timer berjalan`);renderDrawer();renderAll();return}
+  if(b.id==='ready'){r.status='free';addLog(`${r.name} selesai dibersihkan`,'var(--sk)');toast(`${r.name} siap dipakai`);closeDr();renderAll();return}
+  if(b.dataset.ext){const m=+b.dataset.ext;r.booked+=m;r.end+=m*M;addLog(`Perpanjang ${r.name} +${m} menit`,'var(--am)');toast(`${r.name} diperpanjang ${m} menit`);renderDrawer();renderAll();return}
+  if(b.dataset.add){const k=b.dataset.add;r.items[k]=(r.items[k]||0)+1;addLog(`Pesanan ${r.name} · ${P[k].n}`,'var(--go)');renderDrawer();renderAll();return}
+  if(b.dataset.dec){const k=b.dataset.dec;r.items[k]--;addLog(`Batal pesanan ${r.name} · ${P[k].n} ×1`,'var(--rd)');renderDrawer();renderAll();return}
+  if(b.id==='toPay'){pending={t:now(),tot:total(r),room$:roomCost(r)+overCost(r),fnb:fnb(r)};mode='pay';pay='Tunai';renderDrawer();return}
+  if(b.dataset.pay){pay=b.dataset.pay;renderDrawer();return}
+  if(b.id==='back'){mode='main';renderDrawer();return}
+  if(b.id==='confirm'){
+    if(pay==='Tunai'){const v=+($('#paid').value.replace(/\D/g,''))||0;if(v&&v<pending.tot){toast('Uang diterima kurang dari total');return}}
+    const t={t:pending.t,room:r.name,guest:r.guest,min:Math.round((pending.t-r.start)/M),room$:pending.room$,fnb:pending.fnb,pay};
+    tx.push(t);pending.tx=t;addLog(`Checkout ${r.name} · ${rp(txTotal(t))} ${pay.toLowerCase()}`,'var(--co)');
+    Object.assign(r,{status:'clean',guest:'',items:{},cleanAt:now()});mode='receipt';renderDrawer();renderAll();return}
+  if(b.id==='copyR'){const t=pending.tx;const txt=`NadaBox Karaoke\n${t.room} · ${hm(t.t)}\n${t.guest} · ${t.min} menit\nSewa room: ${rp(t.room$)}\nF&B: ${rp(t.fnb)}\nTOTAL: ${rp(txTotal(t))} (${t.pay})\nTerima kasih!`;navigator.clipboard?.writeText(txt).then(()=>toast('Struk disalin'),()=>toast('Tidak bisa menyalin di sini'));return}
+  if(b.id==='done'){closeDr();return}
+});
+$('#db').addEventListener('input',e=>{
+  if(e.target.id==='paid'){const v=+(e.target.value.replace(/\D/g,''))||0;e.target.value=v?v.toLocaleString('id-ID'):'';const c=v-pending.tot;$('#chg').innerHTML=v?(c>=0?`Kembalian: <span class="num">${rp(c)}</span>`:`<span style="color:var(--rd)">Kurang <span class="num">${rp(-c)}</span></span>`):'Kembalian: –'}
+});
+document.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)openRoom(c.dataset.id)});
+$('#dx').onclick=closeDr;$('#scrim').onclick=closeDr;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
+
+function renderOwner(){
+  const used=rooms.filter(r=>r.status==='busy');
+  const inn=tx.reduce((s,t)=>s+txTotal(t),0),run=used.reduce((s,r)=>s+total(r),0);
+  const f=tx.reduce((s,t)=>s+t.fnb,0)+used.reduce((s,r)=>s+fnb(r),0);
+  const avg=tx.length?Math.round(tx.reduce((s,t)=>s+t.min,0)/tx.length):0;
+  const last=5200000;
+  $('#hero').innerHTML=`<h3>Omzet hari ini</h3><b class="num">${rp(inn+run)}</b><div style="color:var(--mu);font-size:13.5px"><span class="num">${rp(inn)}</span> sudah dibayar · <span class="num">${rp(run)}</span> masih berjalan</div>
+  <div style="margin-top:8px;font-size:13.5px;color:var(--mu)">Minggu lalu sampai jam yang sama: <span class="num">${rp(last*0.3)}</span> <span class="up">${((inn+run)/(last*0.3)*100-100).toFixed(0)}%</span></div>
+  <div class="kp"><div><span>Transaksi selesai</span><b>${tx.length}</b></div><div><span>Room terpakai sekarang</span><b>${used.length} / 11</b></div><div><span>Porsi F&amp;B</span><b>${inn+run?Math.round(f/(inn+run)*100):0}%</b></div><div><span>Rata-rata durasi</span><b>${avg} menit</b></div></div>`;
+  const DN2=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],t0=midnight(now());const wk=[6,5,4,3,2,1].map(k=>{const t=t0-k*DAY,d=dayData(t);return [DN2[new Date(t).getDay()],(d.room+d.ot+d.fnb)/1e6]}).concat([['Hari ini',(inn+run)/1e6]]);
+  const mx=Math.max(...wk.map(w=>w[1]));
+  $('#week').innerHTML=wk.map(([d,v],i)=>`<div class="col ${i===6?'hl':''}"><i style="height:${Math.max(3,v/mx*100)}%"><em class="num">${v.toFixed(1)} jt</em></i><small>${d}</small></div>`).join('');
+  const per=rooms.map(r=>({n:r.name,v:r.vip,s:tx.filter(t=>t.room===r.name).reduce((a,t)=>a+txTotal(t),0)+(r.status==='busy'?total(r):0)})).sort((a,b)=>b.s-a.s);
+  const pm=Math.max(1,...per.map(p=>p.s));
+  $('#perroom').innerHTML=per.map(p=>`<div class="hrow ${p.v?'v':''}"><span>${p.n}</span><div class="tr"><i style="width:${p.s/pm*100}%"></i></div><b class="num">${p.s?rp(p.s):'–'}</b></div>`).join('');
+  const hr=[['11',9],['13',18],['15',27],['17',45],['19',82],['21',95],['23',73],['01',30]];
+  const nowH=new Date(now()).getHours();
+  $('#hours').innerHTML=hr.map(([h,v])=>{const hh=+h,on=nowH>=hh&&nowH<hh+2||(hh===1&&nowH<3);return `<div class="col ${on?'hl':''}"><i style="height:${v}%"><em>${v}%</em></i><small>${h}.00</small></div>`}).join('');
+  $('#txb').innerHTML=tx.slice().reverse().map(t=>`<tr><td data-l="Jam" class="num">${hm(t.t)}</td><td data-l="Room">${t.room}</td><td data-l="Tamu">${esc(t.guest)}</td><td data-l="Durasi" class="r num">${t.min} mnt</td><td data-l="F&B" class="r num">${rp(t.fnb)}</td><td data-l="Total" class="r num"><b>${rp(txTotal(t))}</b></td><td data-l="Bayar"><span class="pill">${t.pay}</span></td></tr>`).join('');
+}
+const MODAL=500000;
+function renderShift(){
+  const cash=tx.filter(t=>t.pay==='Tunai').reduce((s,t)=>s+txTotal(t),0),non=tx.filter(t=>t.pay!=='Tunai').reduce((s,t)=>s+txTotal(t),0);
+  $('#shiftl').innerHTML=`<div class="ln"><span>Kasir</span><b>${kasir(now())} · shift ${new Date(now()).getHours()>=11&&new Date(now()).getHours()<19?'siang 11.00–19.00':'malam 19.00–02.00'}</b></div><div class="ln"><span>Modal awal laci</span><b class="num">${rp(MODAL)}</b></div><div class="ln"><span>Penjualan tunai (sistem)</span><b class="num">${rp(cash)}</b></div><div class="ln"><span>QRIS &amp; debit (masuk rekening)</span><b class="num">${rp(non)}</b></div><div class="ln tot"><span style="color:var(--ink)">Seharusnya di laci</span><b class="num">${rp(MODAL+cash)}</b></div>`;
+  $('#logb').innerHTML=log.slice().reverse().map(l=>`<tr><td class="num">${hm(l.t)}</td><td><span class="k" style="--c:${l.c}"></span>${esc(l.txt)}</td><td style="color:var(--mu)">${kasir(l.t)}</td></tr>`).join('');
+  updDiff();
+}
+function updDiff(){
+  const el=$('#cash'),v=+(el.value.replace(/\D/g,''))||0;
+  const exp=MODAL+tx.filter(t=>t.pay==='Tunai').reduce((s,t)=>s+txTotal(t),0),d=v-exp;
+  $('#diff').innerHTML=!v?'Masukkan jumlah uang di laci untuk melihat selisih.':d===0?'<span style="color:var(--mi)">Pas, tidak ada selisih.</span>':d<0?`<span style="color:var(--rd)">Kurang <span class="num">${rp(-d)}</span> dari catatan sistem</span>`:`<span style="color:var(--am)">Lebih <span class="num">${rp(d)}</span> dari catatan sistem</span>`;
+}
+$('#cash').addEventListener('input',e=>{const v=+(e.target.value.replace(/\D/g,''))||0;e.target.value=v?v.toLocaleString('id-ID'):'';updDiff()});
+$('#closeShift').onclick=()=>{if(!$('#cash').value){toast('Isi dulu uang fisik di laci');return}addLog('Tutup shift · laporan dikirim ke owner','var(--sk)');renderShift();toast('Laporan shift terkirim ke owner')};
+
+function renderTicker(){
+  const b=rooms.filter(r=>r.status==='busy').map(r=>`<span><em>${r.name}</em>${esc(r.guest)} sedang bernyanyi</span>`);
+  const extra=[`<span><em>${weekend(now())?'Akhir pekan':'Hari biasa'}</em>tarif ${weekend(now())?'weekend':'weekday'} aktif otomatis</span>`,`<span><em>Happy hour</em>Senin–Kamis 13.00–17.00 diskon 20%</span>`,`<span><em>Room kosong</em>${rooms.filter(r=>r.status==='free').map(r=>r.name).join(', ')||'penuh semua'}</span>`];
+  const one=b.concat(extra).join('');$('#tick').innerHTML=one+one;
+}
+
+/* ---------- Laba rugi ---------- */
+const DAY=86400000;
+const midnight=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const BASE={0:5.2,1:2.0,2:1.8,3:2.2,4:2.5,5:4.8,6:6.6};
+const hash=n=>{let x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+const EXP={gaji:['Gaji 8 karyawan',18000000],sewa:['Sewa gedung',8000000],listrik:['Listrik & air',7500000],royalti:['Royalti lagu (LMKN)',1500000],lagu:['Lagu & internet',1200000],rawat:['Perawatan',2000000],promo:['Promosi',1000000]};
+let HPP=35;
+try{const s=JSON.parse(localStorage.getItem('nadabox-exp')||'null');if(s){for(const k in s.e)if(EXP[k])EXP[k][1]=s.e[k];HPP=s.h??35}}catch(e){}
+const saveExp=()=>{try{localStorage.setItem('nadabox-exp',JSON.stringify({e:Object.fromEntries(Object.entries(EXP).map(([k,v])=>[k,v[1]])),h:HPP}))}catch(e){}};
+const opexMonth=()=>Object.values(EXP).reduce((s,v)=>s+v[1],0);
+function dayData(t){
+  const today=midnight(now());
+  if(t>today)return null;
+  if(t===today){const room=tx.reduce((s,x)=>s+x.room$,0),f=tx.reduce((s,x)=>s+x.fnb,0),vip=tx.filter(x=>x.room.startsWith('VIP')).reduce((s,x)=>s+x.room$,0);return {room:room*.94,ot:room*.06,fnb:f,vip:vip*.94}}
+  const n=Math.round(t/DAY),v=BASE[new Date(t).getDay()]*1e6*(.85+hash(n)*.3);
+  const room=v*.68;return {room,ot:v*.05,fnb:v*.27,vip:room*(.4+hash(n+7)*.12)};
+}
+let per='w',off=0;
+function range(p,o){
+  const d=new Date(now());d.setHours(0,0,0,0);
+  if(p==='w'){const g=(d.getDay()+6)%7;const s=d.getTime()-g*DAY+o*7*DAY;return {s,days:7}}
+  const m=new Date(d.getFullYear(),d.getMonth()+o,1),e=new Date(d.getFullYear(),d.getMonth()+o+1,1);
+  return {s:m.getTime(),days:Math.round((e-m)/DAY)};
+}
+function agg(p,o,lim){
+  const {s,days}=range(p,o),list=[],today=midnight(now());let room=0,ot=0,fnb=0,vip=0,el=0,cnt=0;
+  for(let i=0;i<days;i++){const t=midnight(s+i*DAY+3*3600000),d=lim!=null&&i>=lim?null:dayData(t);list.push({t,d});if(d){room+=d.room;ot+=d.ot;fnb+=d.fnb;vip+=d.vip;cnt++;el+=t===today?Math.min(1,Math.max(.05,(new Date(now()).getHours()-11)/15)):1}}
+  const rev=room+ot+fnb,hpp=fnb*HPP/100,opD=opexMonth()*12/365,opex=opD*el,net=rev-hpp-opex;
+  return {s,days,el,cnt,list,room,ot,fnb,vip,rev,hpp,opex,opD,net};
+}
+const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const dshort=t=>{const d=new Date(t);return d.getDate()+' '+MON[d.getMonth()].slice(0,3)};
+const plabel=a=>per==='w'?`${dshort(a.s)} – ${dshort(a.s+6*DAY)} ${new Date(a.s+6*DAY).getFullYear()}`:`${MON[new Date(a.s).getMonth()]} ${new Date(a.s).getFullYear()}`;
+const jt=n=>(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';
+function renderPnl(){
+  const a=agg(per,off),run=a.cnt<a.days||a.el<a.cnt,b=agg(per,off-1,run?a.cnt:null);
+  $('#pLbl').textContent=plabel(a)+(run&&off===0?' · berjalan':'');
+  $('#pNext').disabled=off>=0;
+  const ch=b.net?(a.net-b.net)/Math.abs(b.net)*100:0,mg=a.rev?a.net/a.rev*100:0;
+  $('#pHero').innerHTML=`<h3>Laba bersih ${off===0?(per==='w'?'minggu ini':'bulan ini'):'periode ini'}</h3><b class="big2 num ${a.net<0?'neg':''}">${rp(a.net)}</b>
+  <div style="color:var(--mu);font-size:13.5px">Margin bersih <b style="color:var(--ink)">${mg.toFixed(0)}%</b> dari pendapatan <span class="num">${rp(a.rev)}</span></div>
+  <div style="margin-top:8px;font-size:13.5px;color:var(--mu)">vs ${per==='w'?'minggu':'bulan'} sebelumnya${run?' di hari yang sama':''} (<span class="num">${rp(b.net)}</span>): <span class="chg ${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(0)}%</span></div>
+  <div class="kp"><div><span>Pendapatan</span><b class="num">${jt(a.rev)}</b></div><div><span>Total biaya</span><b class="num">${jt(a.hpp+a.opex)}</b></div><div><span>Rata-rata per hari</span><b class="num">${jt(a.cnt?a.rev/a.cnt:0)}</b></div><div><span>Hari terbaik</span><b>${(()=>{const x=a.list.filter(l=>l.d).sort((p,q)=>(q.d.room+q.d.fnb+q.d.ot)-(p.d.room+p.d.fnb+p.d.ot))[0];return x?dshort(x.t):'–'})()}</b></div></div>`;
+  $('#pCh').classList.toggle('mo',per==='m');$('#pChT').textContent='Pendapatan harian '+(off===0?(per==='w'?'minggu ini':'bulan ini'):plabel(a));
+  const today=midnight(now()),vals=a.list.map(l=>l.d?l.d.room+l.d.ot+l.d.fnb:0),mx=Math.max(1,...vals),DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  $('#pCh').innerHTML=a.list.map((l,i)=>{const v=vals[i];if(!l.d)return `<div class="dc fut"><div class="b"></div><small>${per==='w'?DN[new Date(l.t).getDay()]:''}</small></div>`;
+    const np=Math.max(0,v-l.d.fnb*HPP/100-a.opD);const d=new Date(l.t).getDate();
+    return `<div class="dc ${l.t===today?'today':''}"><div class="b" style="height:${Math.max(3,v/mx*100)}%"><em class="num">${(v/1e6).toFixed(1)}</em><u style="height:${v?np/v*100:0}%"></u></div><small>${per==='w'?DN[new Date(l.t).getDay()]:(d===1||d%5===0?d:'')}</small></div>`}).join('');
+  $('#pSub').textContent=`${plabel(a)} · ${a.cnt} dari ${a.days} hari tercatat. Biaya tetap dihitung per hari berjalan.`;
+  const row=(n,v,c='')=>`<tr class="${c}"><td>${n}</td><td class="r num ${v<0?'neg':''}">${v<0?'('+rp(-v)+')':rp(v)}</td></tr>`;
+  const gp=a.rev-a.hpp;
+  $('#pTb').innerHTML=`<tr class="h"><td colspan="2">Pendapatan</td></tr>${row('Sewa room VIP',a.vip,'ind')}${row('Sewa room reguler',a.room-a.vip,'ind')}${row('Overtime',a.ot,'ind')}${row('Makanan & minuman',a.fnb,'ind')}${row('Total pendapatan',a.rev,'sum')}
+  ${row(`HPP makanan & minuman (${HPP}%)`,-a.hpp,'ind')}${row('Laba kotor',gp,'sum')}
+  <tr class="h"><td colspan="2">Biaya operasional</td></tr>${Object.values(EXP).map(([n,v])=>row(n,-v*12/365*a.el,'ind')).join('')}${row('Total biaya operasional',-a.opex,'sum')}
+  ${row('Laba bersih',a.net,'fin')}`;
+  const src=[['Sewa VIP',a.vip,'v'],['Sewa reguler',a.room-a.vip,''],['F&B',a.fnb,''],['Overtime',a.ot,'']],cost=[['HPP F&B',a.hpp],...Object.values(EXP).map(([n,v])=>[n,v*12/365*a.el])].sort((p,q)=>q[1]-p[1]);
+  const sm=Math.max(1,...src.map(x=>x[1])),cm=Math.max(1,...cost.map(x=>x[1]));
+  $('#pMix').innerHTML='<div class="dl" style="margin-top:0">Pendapatan</div>'+src.map(([n,v,c])=>`<div class="hrow ${c}" style="grid-template-columns:9.5em minmax(0,1fr) auto"><span>${n}</span><div class="tr"><i style="width:${v/sm*100}%"></i></div><b class="num">${jt(v)}</b></div>`).join('')
+   +'<div class="dl">Biaya</div>'+cost.map(([n,v])=>`<div class="hrow" style="grid-template-columns:9.5em minmax(0,1fr) auto"><span>${n}</span><div class="tr"><i style="width:${v/cm*100}%;background:var(--sk)"></i></div><b class="num">${jt(v)}</b></div>`).join('');
+  if(!$('#pEx').dataset.on){$('#pEx').dataset.on=1;$('#pEx').innerHTML=Object.entries(EXP).map(([k,[n,v]])=>`<label class="fld" for="ex-${k}">${n} / bulan<input id="ex-${k}" data-ex="${k}" inputmode="numeric" value="${v.toLocaleString('id-ID')}"></label>`).join('')+`<label class="fld" for="ex-hpp">HPP F&amp;B (% dari penjualan F&amp;B)<input id="ex-hpp" data-ex="hpp" inputmode="numeric" value="${HPP}"></label>`}
+}
+$('#pEx').addEventListener('input',e=>{const k=e.target.dataset.ex;if(!k)return;const v=+(e.target.value.replace(/\D/g,''))||0;if(k==='hpp'){HPP=Math.min(100,v);e.target.value=v||''}else{EXP[k][1]=v;e.target.value=v?v.toLocaleString('id-ID'):''}saveExp();renderPnl()});
+document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{per=b.dataset.per;off=0;document.querySelectorAll('[data-per]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPnl()});
+$('#pPrev').onclick=()=>{off--;renderPnl()};$('#pNext').onclick=()=>{if(off<0){off++;renderPnl()}};
+$('#pCopy').onclick=()=>{const a=agg(per,off);const t=`Laporan Laba Rugi NadaBox Karaoke\nPeriode: ${plabel(a)}\n\nPendapatan: ${rp(a.rev)}\n- Sewa room: ${rp(a.room)}\n- Overtime: ${rp(a.ot)}\n- F&B: ${rp(a.fnb)}\nHPP F&B: ${rp(a.hpp)}\nBiaya operasional: ${rp(a.opex)}\n\nLaba bersih: ${rp(a.net)} (margin ${a.rev?(a.net/a.rev*100).toFixed(0):0}%)`;navigator.clipboard?.writeText(t).then(()=>toast('Ringkasan disalin'),()=>toast('Tidak bisa menyalin di sini'))};
+
+let tab='room';
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));renderAll();window.scrollTo(0,0)});
+
+function renderAll(){renderRooms();renderTicker();if(tab==='owner')renderOwner();if(tab==='shift')renderShift();if(tab==='pnl')renderPnl()}
+/* demo: tamu datang & pulang sendiri supaya denah tetap hidup */
+const NAMES=['Keluarga Budi','Geng SMA 2','Arisan RT 05','Tim Sales Lampung','Sari & teman','Ultah Kayla','Komunitas Ojol','Pak Darto','Reuni Angkatan 09','Dewi','Bapak-bapak Ronda','Tim Futsal'];
+let lastSim=now();
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function simulate(){
+  const t=now(),step=t-lastSim;lastSim=t;const h=new Date(t).getHours(),open=h>=11||h<2;
+  const peak=h>=19&&h<=23?.9:h>=16?.5:.25;
+  for(const r of rooms){
+    if(r.id===sel)continue;
+    if(r.status==='busy'){
+      if(Math.random()<step/(60*M)*.5){const k=rnd(MENU).id;r.items[k]=(r.items[k]||0)+1}
+      if(t>r.end+20*M){const tt={t,room:r.name,guest:r.guest,min:Math.round((t-r.start)/M),room$:roomCost(r)+overCost(r),fnb:fnb(r),pay:rnd(['Tunai','Tunai','QRIS','Debit'])};tx.push(tt);addLog(`Checkout ${r.name} · ${rp(txTotal(tt))} ${tt.pay.toLowerCase()}`,'var(--co)');Object.assign(r,{status:'clean',guest:'',items:{},cleanAt:t});renderTicker()}
+      else if(t>r.end&&t-step<=r.end&&Math.random()<.5){r.booked+=60;r.end+=60*M;addLog(`Perpanjang ${r.name} +60 menit`,'var(--am)')}
+    }else if(r.status==='clean'){
+      if(t>(r.cleanAt||t)+25*M){r.status='free';addLog(`${r.name} selesai dibersihkan`,'var(--sk)')}
+    }else if(open&&Math.random()<step/(60*M)*peak*.9){
+      const b=rnd([60,120,120,180]),g=rnd(NAMES);Object.assign(r,{status:'busy',guest:g,booked:b,start:t,end:t+b*60000,items:{}});addLog(`Check-in ${r.name} · ${g} · ${b/60} jam`,'var(--mi)');renderTicker();
+    }
+  }
+}
+function tick(){
+  const d=new Date(now());$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});$('#kasir').textContent='Kasir: '+kasir(now());
+  simulate();if(tab==='shift'&&Math.random()<.2)renderShift();if(tab==='pnl'&&Math.random()<.2)renderPnl();
+  renderRooms();if(tab==='owner')renderOwner();
+  if(sel&&mode==='main'&&R(sel).status==='busy'){const l=$('#live');if(l)l.innerHTML=liveHTML(R(sel))}
+}
+tick();renderAll();setInterval(tick,250);
+}
+</script>
+</body>
+</html>
