@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitung Kavling</title>
+<meta name="description" content="Kalkulator kavling: masukkan ukuran tanah, langsung keluar opsi pecahan kavling, porsi PSU, sketsa site plan, dan simulasi laba.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: calm, warm, practical — the way Claude's own app feels (the user asked for Claude's UI look).
+   IDEA: a surveyor's sheet on a warm desk; the live site plan is the centrepiece.
+   PICTURE: the generated site plan on a dotted survey grid, with option cards above and figures beside.
+   COLOUR and TYPE: warm ivory ground, clay accent #D97757, soft sand cards; Source Serif 4 headings + Inter UI.
+   LAYOUT: slim header; inputs in a sticky left panel; plan + figures on the right; phones: title, plan, figures, inputs. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#0e1116);--card:light-dark(#ffffff,#171b22);--sand:light-dark(#eef0f4,#20252e);
+--ink:light-dark(#0f172a,#eef1f6);--mut:light-dark(#5b6475,#9aa3b2);--line:light-dark(#e3e6ec,#2a303b);
+--acc:light-dark(#3355e0,#8aa2ff);--accbg:light-dark(#3355e0,#4c6bf0);--accsoft:light-dark(#e3e9ff,#243063);
+--hero:light-dark(#0f172a,#1d2433);
+--good:light-dark(#1f8a4c,#6fd39a);--warn:light-dark(#b45309,#f4b860);
+--lot:light-dark(#dfe7ff,#263a7a);--lots:light-dark(#4a68e6,#9db0ff);--lott:light-dark(#1e2f7a,#e6ecff);
+--ruko:light-dark(#ffe6bf,#6b4a17);--rukos:light-dark(#e08a1e,#f6bd6a);--rukot:light-dark(#7a4300,#fff0d6);
+--road:light-dark(#e6e8ec,#2f3541);--roads:light-dark(#aab1bd,#5d6676);
+--psu:light-dark(#d4f2df,#1f4a33);--psus:light-dark(#2f9e5b,#79d6a0);--psut:light-dark(#145230,#dcf7e6);
+--sh:0 1px 2px rgba(15,23,42,.05),0 8px 28px rgba(15,23,42,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.025em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(22px,4vw,44px) 0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--mut);margin-bottom:14px}
+.mark{width:26px;height:26px;border-radius:8px;background:var(--accbg);display:grid;place-items:center}
+.mark svg{width:16px;height:16px}
+h1{font-size:clamp(32px,4.6vw,46px)}
+header p{margin:10px 0 0;color:var(--mut);max-width:60ch}
+.app{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh)}
+aside.panel{position:sticky;top:16px;padding:6px 18px 18px;max-height:calc(100vh - 32px);overflow:auto}
+.sec{border-bottom:1px solid var(--line);padding:14px 0}
+.sec:last-of-type{border-bottom:0}
+.sec h3{margin:0 0 10px;font:600 13px 'Plus Jakarta Sans',Arial,sans-serif;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fld{display:block;font-size:13px;color:var(--mut)}
+.fld .in{display:flex;align-items:center;margin-top:5px;background:var(--sand);border:1.5px solid transparent;border-radius:12px;transition:border-color .15s,background .15s}
+.fld .in:focus-within{border-color:var(--accbg);background:var(--card)}
+.fld input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:500 16px 'Plus Jakarta Sans',Arial,sans-serif;padding:11px 0 11px 12px;min-height:44px;outline:none}
+.fld em{font-style:normal;font-size:13px;color:var(--mut);padding:0 12px 0 4px;white-space:nowrap}
+.fld input:disabled{color:var(--mut)}.fld input:focus-visible{outline:none}
+.fld:has(input:disabled){opacity:.5}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer;grid-column:1/-1}
+.sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw input:checked{background:var(--accbg)}.sw input:checked::after{transform:translateX(18px)}
+.seg{display:flex;background:var(--sand);border-radius:12px;padding:4px;gap:4px;margin-top:5px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);font:500 14px 'Plus Jakarta Sans',Arial,sans-serif;padding:9px 6px;border-radius:9px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(20,20,19,.12)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accbg);outline-offset:2px}
+.status{margin:14px 0 0;padding:11px 13px;border-radius:12px;font-size:14px;background:var(--sand);line-height:1.45}
+.status.warn{color:var(--warn)}.status.ok{color:var(--good)}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;font:600 15px 'Plus Jakarta Sans',Arial,sans-serif;padding:11px 14px;border-radius:12px;border:0;background:var(--accbg);color:#fff;cursor:pointer;min-height:44px;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(.95)}.btn:active{transform:scale(.98)}
+.btn.ghost{flex:none;background:var(--sand);color:var(--ink)}
+.btn.done{background:var(--good)}
+.small{font-size:13px;color:var(--mut)}
+#copied{margin:8px 0 0;min-height:1em}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit;min-height:44px;transition:border-color .15s,box-shadow .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--roads)}
+.opt[aria-pressed=true]{border-color:var(--accbg);box-shadow:0 0 0 3px var(--accsoft)}
+.opt:disabled{cursor:not-allowed;opacity:.55;background:transparent}
+.ot{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ot em{font-style:normal;font-size:11px;font-weight:600;color:var(--acc);background:var(--accsoft);padding:2px 7px;border-radius:99px}
+.os{font-size:13px;color:var(--mut)}
+.ol{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:18px;font-weight:800;color:var(--acc);margin-top:2px;white-space:nowrap}
+.view{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.sheet{padding:10px;background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.fig{position:relative;height:var(--h,520px)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){.fig.pop svg{animation:pop .35s ease-out}@keyframes pop{from{opacity:.25;transform:scale(.985)}}}
+.tip{position:absolute;pointer-events:none;background:var(--hero);color:#fff;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(15,23,42,.25);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:2;white-space:nowrap}
+.tip.on{opacity:1;transform:none}.tip b{display:block;font-size:14px}.tip span{color:#c3cde4}
+.fig polygon[data-i]{cursor:crosshair;transition:fill-opacity .1s}.fig polygon.hov{stroke:var(--acc);stroke-width:2.5;fill-opacity:.85}.fig text{pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 6px 6px;font-size:12.5px;color:var(--mut)}
+.legend i,.complg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cK{background:var(--lots)}.cR{background:var(--rukos)}.cJ{background:var(--roads)}.cG{background:var(--psus)}
+.figs{display:flex;flex-direction:column;gap:12px}
+.hero{background:var(--hero);color:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--sh)}
+.hero p{margin:0;font-size:13px;opacity:.9}
+.hero strong{display:block;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;letter-spacing:-.02em;color:#a9bcff;font-size:clamp(34px,4.4vw,46px);line-height:1.1;margin:2px 0 4px;white-space:nowrap}
+.hero span{font-size:13px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+.stat p{margin:0;font-size:12.5px;color:var(--mut)}
+.stat strong{display:block;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:clamp(22px,2.4vw,27px);line-height:1.15;white-space:nowrap}
+.stat span{font-size:12.5px;color:var(--mut)}
+.comp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px}
+.compbar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:var(--sand)}
+.compbar i{display:block;height:100%;transition:width .3s}
+.complg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.detail{margin-top:0;padding:6px 18px 14px}
+.detail h2{font-size:22px;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.hl td{font-weight:600;color:var(--acc);font-size:16px}
+details{margin-top:6px}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:1060px){.view{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside.panel{position:static;max-height:none;order:2}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}.opt{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.ol{margin-left:auto}table{font-size:13px}th,td{padding:9px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 2.5v11M2.5 6.5H8M8 9.5h5.5"/></svg></span>Hitung Kavling</div>
+<h1>Pecah tanah jadi kavling, <span style="color:var(--acc)">lihat hasilnya langsung</span></h1>
+<p>Masukkan ukuran tanah, termasuk kalau lebar depan dan belakang berbeda. Opsi layout, porsi PSU, dan simulasi laba langsung muncul.</p>
+</header>
+
+<div class="app">
+<aside class="panel" aria-label="Input">
+<form id="f" autocomplete="off">
+<div class="sec"><h3>Ukuran tanah</h3><div class="g2">
+<label class="fld">Lebar depan<div class="in"><input type="number" id="W" value="50" min="10" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<label class="fld">Lebar belakang<div class="in"><input type="number" id="Wb" value="50" min="10" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<label class="fld">Panjang<div class="in"><input type="number" id="D" value="160" min="10" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<label class="fld">Lebar kavling<div class="in"><input type="number" id="lw" value="9" min="3" step="0.5" inputmode="decimal"><em>m</em></div></label>
+</div>
+<div class="fld" style="margin-top:10px">Arah pelebaran<input type="hidden" id="side" value="both"><div class="seg" id="seg" role="group" aria-label="Arah pelebaran"><button type="button" data-v="left">Ke kiri</button><button type="button" data-v="both">Kedua sisi</button><button type="button" data-v="right">Ke kanan</button></div></div>
+</div>
+
+<div class="sec"><h3>Jalan dan ruko</h3><div class="g2">
+<label class="fld">Jalan lingkungan<div class="in"><input type="number" id="r" value="6" min="3" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<label class="fld">Target PSU<div class="in"><input type="number" id="psuT" value="30" min="0" max="60" step="1" inputmode="decimal"><em>%</em></div></label>
+<label class="sw">Ruko di muka jalan raya<input type="checkbox" id="ruko" checked></label>
+<label class="fld">Kedalaman ruko<div class="in"><input type="number" id="rd" value="20" min="5" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<label class="fld">Lebar ruko ±<div class="in"><input type="number" id="rw" value="7" min="3" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<label class="sw">Jalan T putar balik di ujung<input type="checkbox" id="tee" checked></label>
+<label class="fld">Lebar jalan T<div class="in"><input type="number" id="t" value="5" min="3" step="0.5" inputmode="decimal"><em>m</em></div></label>
+<div></div>
+<label class="sw">Penuhi target PSU otomatis<input type="checkbox" id="auto"></label>
+</div></div>
+
+<div class="sec"><h3>Harga</h3><div class="g2">
+<label class="fld">Harga beli tanah<div class="in"><input type="number" id="buy" value="575" min="0" step="5" inputmode="decimal"><em>jt</em></div></label>
+<label class="fld">Jual kavling<div class="in"><input type="number" id="hj" value="350" min="0" step="10" inputmode="decimal"><em>rb/m²</em></div></label>
+<label class="fld">Ruko vs kavling<div class="in"><input type="number" id="mult" value="2" min="1" step="0.1" inputmode="decimal"><em>×</em></div></label>
+<label class="fld">Biaya jalan<div class="in"><input type="number" id="rc" value="175" min="0" step="5" inputmode="decimal"><em>rb/m²</em></div></label>
+</div>
+<p class="status" id="status" role="status"></p>
+<div class="btns"><button type="button" class="btn" id="copy">Salin ringkasan</button><button type="button" class="btn ghost" id="reset" aria-label="Kembalikan contoh">Reset</button></div>
+<p class="small" id="copied" aria-live="polite"></p>
+</div>
+</form>
+</aside>
+
+<main>
+<div class="opts" id="tabs" role="group" aria-label="Pilih opsi layout"></div>
+<div class="view">
+<div class="panel sheet">
+<div class="fig" id="fig"><svg id="plan" role="img" aria-label="Sketsa site plan"></svg><div class="tip" id="tip" role="tooltip"></div></div>
+<div class="legend"><span><i class="cR"></i>Ruko</span><span><i class="cK"></i>Kavling</span><span><i class="cJ"></i>Jalan</span><span><i class="cG"></i>RTH / fasum</span><span style="margin-left:auto">Arahkan kursor / ketuk denah untuk lihat ukuran</span></div>
+</div>
+<div class="figs" id="figs"></div>
+</div>
+
+
+</main>
+</div>
+<section class="panel detail">
+<h2>Rincian opsi terpilih</h2>
+<div class="scroll"><table id="det"></table></div>
+<details><summary>Asumsi hitungan</summary>
+<p class="small">Biaya perolehan tanah 6% (BPHTB + notaris). Pematangan Rp 10 rb/m² seluruh lahan. Drainase Rp 300 rb/m di kedua sisi tiap jalan. Gerbang, PJU, listrik, air, izin: Rp 115 jt. Taman Rp 50 rb/m². Pecah sertifikat Rp 3 jt per bidang. Kontingensi 10% dari biaya fisik dan izin. Saat jual: PPh final 2,5% + pemasaran 2,5% dari omzet. Tanah dianggap persegi atau trapesium (lebar depan dan belakang boleh beda), akses dari sisi depan; panjang diukur tegak lurus dari jalan raya. Ini hitungan kasar: porsi PSU, sempadan jalan, dan aturan pecah sertifikat harus dicek ke Dinas Perkim dan BPN setempat.</p>
+</details>
+<p class="small">Angka contoh: tanah 50 × 160 m di Pringsewu, harga masih asumsi.</p>
+</section>
+<div style="height:28px"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const IDS=['W','Wb','D','lw','r','rd','rw','t','psuT','buy','hj','mult','rc'];
+const CHK=['ruko','tee','auto'];const SEL=['side'];
+const syncSide=()=>document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$('side').value));
+const DEF={};IDS.forEach(i=>DEF[i]=$(i).value);CHK.forEach(i=>DEF[i]=$(i).checked);SEL.forEach(i=>DEF[i]=$(i).value);
+let sel=0,last=[];
+const fmt=(x,d=0)=>x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const jt=x=>{const v=x/1e6;return Math.abs(v)>=1000?'Rp '+fmt(v/1000,2)+' M':'Rp '+fmt(v)+' jt'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function read(){const v={};IDS.forEach(i=>{v[i]=parseFloat($(i).value)||0});CHK.forEach(i=>v[i]=$(i).checked);SEL.forEach(i=>v[i]=$(i).value);if(!v.Wb)v.Wb=v.W;return v}
+
+const poly=p=>{let a=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a)/2};
+function build(v,kind){
+  const {W,D,lw,r}=v,ext=v.Wb-W;
+  const eLb=v.side==='both'?ext/2:v.side==='left'?ext:0, eRb=ext-eLb;
+  const eL=y=>eLb*y/D, eR=y=>eRb*y/D;
+  let strips,name,desc;
+  if(kind==='tengah'){const d=(W-r)/2;strips=[['L',d],['J',r],['L',d]];name='Jalan tengah';desc=''}
+  else if(kind==='samping'){const d=W-r;strips=[['J',r],['L',d]];name='Jalan samping';desc=''}
+  else{const d=(W-2*r)/4;strips=[['L',d],['J',r],['L',d],['L',d],['J',r],['L',d]];name='Dua jalan';desc=''}
+  const res={name,desc,kind,blocks:[],ok:true,why:'',eL,eR,eLb,eRb};
+  let x=0;const S=strips.map(s=>{const o={t:s[0],x0:x,x1:x+s[1]};x+=s[1];return o});
+  S.forEach((o,i)=>{o.L=y=>o.x0;o.R=y=>o.x1});
+  const first=S[0],lastS=S[S.length-1];
+  if(first.t==='L')first.L=y=>-eL(y);else if(eLb>0.01)S.unshift({t:'X',L:y=>-eL(y),R:y=>0});else if(eLb<-0.01){res.ok=false;res.why='Jalan terpotong batas tanah'}
+  if(lastS.t==='L')lastS.R=y=>W+eR(y);else if(eRb>0.01)S.push({t:'X',L:y=>W,R:y=>W+eR(y)});else if(eRb<-0.01){res.ok=false;res.why='Jalan terpotong batas tanah'}
+  const lotS=S.filter(o=>o.t==='L');
+  const dmin=Math.min(...lotS.map(o=>Math.min(o.R(0)-o.L(0),o.R(D)-o.L(D)))),dmax=Math.max(...lotS.map(o=>Math.max(o.R(0)-o.L(0),o.R(D)-o.L(D))));
+  if(res.ok&&dmin<10){res.ok=false;res.why='Kavling terlalu dangkal ('+fmt(dmin,1)+' m)'}
+  else if(res.ok&&dmax>35){res.ok=false;res.why='Kavling terlalu dalam ('+fmt(dmax,1)+' m)'}
+  if(!res.ok)return res;
+  const Rf=v.ruko?Math.min(v.rd,D*0.4):0, T=v.tee?v.t:0, yEnd=D-T;
+  const blk=(o,y0,y1,f0,f1,t,extra)=>{const w0=o.R(y0)-o.L(y0),w1=o.R(y1)-o.L(y1);
+    const p=[[o.L(y0)+f0*w0,y0],[o.L(y0)+f1*w0,y0],[o.L(y1)+f1*w1,y1],[o.L(y1)+f0*w1,y1]];
+    const b=Object.assign({t,p,y0,y1,w:(w0+w1)/2*(f1-f0)},extra||{});res.blocks.push(b);return b};
+  let roadLen=0,rows=[];
+  S.forEach(o=>{
+    if(o.t==='J'){blk(o,0,yEnd,0,1,'J');roadLen+=yEnd}
+    else if(o.t==='X'){blk(o,0,D,0,1,'G',{sisa:true})}
+    else{
+      if(Rf>0){const n=Math.max(1,Math.round((o.R(0)-o.L(0))/v.rw));for(let i=0;i<n;i++)blk(o,0,Rf,i/n,(i+1)/n,'R')}
+      const L=yEnd-Rf,n=Math.max(0,Math.floor(L/lw)),left=L-n*lw,col=[];
+      for(let i=0;i<n;i++)col.push(blk(o,Rf+i*lw,Rf+(i+1)*lw,0,1,'K'));
+      rows.push(col);
+      if(left>0.01)blk(o,Rf+n*lw,yEnd,0,1,'G',{sisa:true});
+    }
+  });
+  if(T>0){res.blocks.push({t:'J',p:[[-eL(yEnd),yEnd],[W+eR(yEnd),yEnd],[W+eR(D),D],[-eL(D),D]]});roadLen+=W+(eLb+eRb)}
+  res.roadLen=roadLen;
+  const TOT=(W+v.Wb)/2*D;
+  const area=t=>res.blocks.filter(b=>b.t===t).reduce((a,b)=>a+poly(b.p),0);
+  const psuPct=()=>(area('J')+area('G'))/TOT*100;
+  res.converted=0;
+  if(v.auto){let idx=Math.max(0,...rows.map(c=>c.length))-1;
+    while(psuPct()<v.psuT&&idx>=0){rows.forEach(c=>{if(c[idx])c[idx].t='G'});res.converted+=rows.filter(c=>c[idx]).length;idx--}}
+  const A=['A','B','C','D'];let li=0;
+  rows.forEach(c=>{let k=0;c.forEach(b=>{if(b.t==='K')b.lab=A[li]+(++k)});li++});
+  let rk=0;res.blocks.filter(b=>b.t==='R').forEach(b=>b.lab='R'+(++rk));
+  const ks=res.blocks.filter(b=>b.t==='K'),nK=ks.length,nR=rk;
+  const aK=area('K'),aR=area('R'),aJ=area('J'),aG=area('G');
+  const lotAs=ks.map(b=>poly(b.p));
+  const omzet=aK*v.hj*1e3+aR*v.hj*1e3*v.mult;
+  const fisik=10e3*TOT+aJ*v.rc*1e3+300e3*2*roadLen+115e6+aG*50e3+3e6*(nK+nR);
+  const biaya=v.buy*1e6*1.06+fisik*1.1+0.05*omzet;
+  Object.assign(res,{TOT,nK,nR,aK,aR,aJ,aG,dmin,dmax,lotMin:lotAs.length?Math.min(...lotAs):0,lotMax:lotAs.length?Math.max(...lotAs):0,
+    psu:(aJ+aG)/TOT*100,jual:(aK+aR)/TOT*100,omzet,fisik:fisik*1.1,biaya,laba:omzet-biaya,
+    impas:(v.buy*1e6*1.06+fisik*1.1)/0.95/((aK+aR*v.mult)||1)});
+  return res;
+}
+const rng=(a,b,d=0,u='')=>Math.abs(a-b)<0.05?fmt(a,d)+u:fmt(a,d)+'–'+fmt(b,d)+u;
+
+function draw(){
+  const o=last[sel],svg=$('plan'),fig=$('fig'),v=read();
+  if(!o||!o.ok){svg.innerHTML='';return}
+  const minX=Math.min(0,-o.eLb),maxX=Math.max(v.W,v.W+o.eRb),SW=maxX-minX;
+  const cw=fig.clientWidth,maxH=Math.min(640,Math.max(360,window.innerHeight*0.7));
+  const padL=56,padR=40,padT=30,padB=56;
+  const s=Math.min((cw-padL-padR)/SW,(maxH-padT-padB)/v.D);
+  const H=v.D*s+padT+padB;fig.style.setProperty('--h',H+'px');
+  const ox=(cw-SW*s)/2-minX*s,X=m=>ox+m*s,Y=m=>padT+(v.D-m)*s;
+  const pts=p=>p.map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join(' ');
+  const fill={K:['--lot','--lots','--lott'],R:['--ruko','--rukos','--rukot'],J:['--road','--roads','--ink'],G:['--psu','--psus','--psut']};
+  let h='';
+  o.blocks.forEach((b,bi)=>{const [f,st,tc]=fill[b.t];
+    h+=`<polygon data-i="${bi}" class="${b.t==='K'?'lot':b.t==='R'?'ruko':''}" points="${pts(b.p)}" fill="var(${f})" stroke="var(${st})" stroke-width="1" stroke-linejoin="round"/>`;
+    const cx=b.p.reduce((a,q)=>a+q[0],0)/4,cy=b.p.reduce((a,q)=>a+q[1],0)/4;
+    const hh=b.y1!=null?(b.y1-b.y0)*s:0,w=(b.w||0)*s;
+    const lab=b.lab||(b.t==='G'&&!b.sisa&&hh>14?'RTH':'');
+    const fs=Math.min(13,hh*0.6,w/3.2);
+    if(lab&&fs>=7)h+=`<text x="${X(cx).toFixed(1)}" y="${Y(cy).toFixed(1)}" font-size="${fs.toFixed(1)}" fill="var(${tc})" text-anchor="middle" dominant-baseline="central" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="600">${esc(lab)}</text>`});
+  h+=`<polygon points="${pts([[0,0],[v.W,0],[v.W+o.eRb,v.D],[-o.eLb,v.D]])}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  h+=`<rect x="${X(0)-12}" y="${Y(0)+8}" width="${v.W*s+24}" height="20" rx="10" fill="var(--ink)" stroke="none"/><text x="${X(v.W/2)}" y="${Y(0)+18}" font-size="12" text-anchor="middle" dominant-baseline="central" fill="var(--bg)" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="600">Jalan raya · ${fmt(v.W,1)} m</text>`;
+  h+=`<text x="${X((v.W+o.eRb-o.eLb)/2)}" y="${Y(v.D)-9}" font-size="13" text-anchor="middle" fill="var(--mut)" font-family="Plus Jakarta Sans,Arial,sans-serif">${fmt(v.Wb,1)} m</text>`;
+  h+=`<text x="${X(Math.min(0,-o.eLb))-8}" y="${Y(v.D/2)}" font-size="13" text-anchor="end" dominant-baseline="central" fill="var(--mut)" font-family="Plus Jakarta Sans,Arial,sans-serif">${fmt(v.D,1)} m</text>`;
+  svg.setAttribute('viewBox',`0 0 ${cw} ${H}`);svg.innerHTML=h;hov=null;$('tip').classList.remove('on');
+  svg.setAttribute('aria-label',`Sketsa ${o.name}: ${o.nK} kavling, ${o.nR} ruko`);
+}
+
+function render(){
+  const v=read();
+  $('rd').disabled=$('rw').disabled=!v.ruko;$('t').disabled=!v.tee;syncSide();
+  try{localStorage.setItem('hk',JSON.stringify(v))}catch(e){}
+  if(v.W<=0||v.D<=0||v.lw<=0){$('status').textContent='Isi ukuran tanah dan lebar kavling dulu.';return}
+  last=['tengah','samping','dua'].map(k=>build(v,k));
+  const okIdx=last.map((o,i)=>o.ok?i:-1).filter(i=>i>=0);
+  const best=okIdx.length?okIdx.reduce((a,b)=>last[b].laba>last[a].laba?b:a):-1;
+  if(!last[sel]||!last[sel].ok)sel=best>=0?best:0;
+  $('tabs').innerHTML=last.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${i===sel}" ${o.ok?'':'disabled'}><span class="ot">${o.name}${i===best?'<em>Terbaik</em>':''}</span><span class="os">${o.ok?o.nK+' kavling'+(o.nR?' · '+o.nR+' ruko':''):esc(o.why)}</span>${o.ok?`<span class="ol">${jt(o.laba)}</span>`:''}</button>`).join('');
+  const o=last[sel];
+  if(!o||!o.ok){$('figs').innerHTML='';$('det').innerHTML='';$('status').className='status warn';$('status').textContent='Tidak ada opsi yang cocok. Ubah lebar jalan atau ukuran tanah.';draw();return}
+  const comp=[['K',o.aK,'Kavling'],['R',o.aR,'Ruko'],['J',o.aJ,'Jalan'],['G',o.aG,'RTH']].filter(c=>c[1]>0.5);
+  $('figs').innerHTML=`<div class="hero"><p>Laba bersih perkiraan</p><strong>${jt(o.laba)}</strong><span>Omzet ${jt(o.omzet)} · biaya ${jt(o.biaya)}</span></div>
+  <div class="stats">${[
+    ['Kavling rumah',o.nK+' unit',rng(o.lotMin,o.lotMax,0,' m²')],
+    ['Ruko',o.nR?o.nR+' unit':'—',o.nR?'muka jalan raya':'tidak dipakai'],
+    ['Lahan dijual',fmt(o.jual,0)+'%',fmt(o.aK+o.aR)+' m²'],
+    ['Harga impas','Rp '+fmt(o.impas/1e3)+' rb','per m² kavling']
+  ].map(([l,val,sub])=>`<div class="stat"><p>${l}</p><strong>${val}</strong><span>${sub}</span></div>`).join('')}</div>
+  <div class="comp"><div class="compbar">${comp.map(c=>`<i class="c${c[0]}" style="width:${(c[1]/o.TOT*100).toFixed(2)}%"></i>`).join('')}</div>
+  <div class="complg">${comp.map(c=>`<span><i class="c${c[0]}"></i>${c[2]} ${fmt(c[1]/o.TOT*100,0)}%</span>`).join('')}</div></div>`;
+  const st=$('status');
+  if(o.psu+0.05>=v.psuT){st.className='status ok';st.textContent=`PSU ${fmt(o.psu,1)}%, sudah memenuhi target ${fmt(v.psuT)}%.`+(o.converted?` ${o.converted} kavling belakang dijadikan taman.`:'')}
+  else{st.className='status warn';st.textContent=`PSU baru ${fmt(o.psu,1)}%, di bawah target ${fmt(v.psuT)}%. Centang "penuhi target PSU otomatis" untuk melihat dampaknya.`}
+  const rows=[
+    ['Luas tanah','',fmt(o.TOT)+' m²',''],['Ukuran kavling',fmt(v.lw,1)+' × '+rng(o.dmin,o.dmax,1,' m'),'',''],
+    ['Kavling rumah',o.nK+' unit',fmt(o.aK)+' m²',fmt(o.aK/o.TOT*100,1)+'%'],
+    ['Ruko',o.nR+' unit',fmt(o.aR)+' m²',fmt(o.aR/o.TOT*100,1)+'%'],
+    ['Jalan','',fmt(o.aJ)+' m²',fmt(o.aJ/o.TOT*100,1)+'%'],
+    ['RTH / sisa lahan','',fmt(o.aG)+' m²',fmt(o.aG/o.TOT*100,1)+'%'],
+    ['Omzet','','',jt(o.omzet)],
+    ['Biaya fisik + izin','','',jt(o.fisik)],
+    ['Total biaya (tanah, fisik, pajak, pemasaran)','','',jt(o.biaya)],
+    ['Laba bersih','','',jt(o.laba)]];
+  $('det').innerHTML='<tr><th>Komponen</th><th class="r">Jumlah</th><th class="r">Luas</th><th class="r">Porsi / Rp</th></tr>'+rows.map((r,i)=>`<tr class="${i===rows.length-1?'hl':''}"><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td></tr>`).join('');
+  draw();
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;sel=+b.dataset.i;render();const f=$('fig');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')});
+$('f').addEventListener('input',render);$('f').addEventListener('change',render);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('side').value=b.dataset.v;render()});
+$('reset').addEventListener('click',()=>{IDS.forEach(i=>$(i).value=DEF[i]);CHK.forEach(i=>$(i).checked=DEF[i]);SEL.forEach(i=>$(i).value=DEF[i]);sel=0;render()});
+$('copy').addEventListener('click',async()=>{
+  const v=read(),o=last[sel];if(!o||!o.ok)return;
+  const t=`Hitung Kavling — tanah depan ${fmt(v.W,1)} m, belakang ${fmt(v.Wb,1)} m, panjang ${fmt(v.D,1)} m (${fmt(o.TOT)} m²)\nOpsi: ${o.name}\n• ${o.nK} kavling ${fmt(v.lw,1)} × ${rng(o.dmin,o.dmax,1,' m')}${o.nR?`\n• ${o.nR} ruko`:''}\n• Lahan dijual ${fmt(o.jual)}%, PSU ${fmt(o.psu,1)}%\n• Omzet ${jt(o.omzet)}, laba ${jt(o.laba)}\n• Harga impas Rp ${fmt(o.impas/1e3)} rb/m²\n(Hitungan kasar, cek aturan PSU & pecah sertifikat setempat)`;
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Tersalin. Tinggal tempel di WhatsApp.';$('copy').classList.add('done');setTimeout(()=>$('copy').classList.remove('done'),1800)}catch(e){$('copied').textContent='Gagal menyalin otomatis. Salin manual dari tabel di bawah.'}
+});
+try{const s=JSON.parse(localStorage.getItem('hk')||'null');if(s){IDS.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});CHK.forEach(i=>{if(s[i]!=null)$(i).checked=s[i]});SEL.forEach(i=>{if(s[i])$(i).value=s[i]})}}catch(e){}
+
+const NM={K:'Kavling rumah',R:'Ruko',J:'Jalan',G:'RTH / sisa lahan'};
+function info(b){const p=b.p,w0=p[1][0]-p[0][0],w1=p[2][0]-p[3][0],hh=p[2][1]-p[1][1],A=poly(p);
+  const xs=rng(Math.min(w0,w1),Math.max(w0,w1),1,' m'),ys=fmt(hh,1)+' m';
+  let dim;
+  if(b.t==='K')dim=`Muka ${ys} × dalam ${xs}`;
+  else if(b.t==='R')dim=`Muka ${xs} × dalam ${ys}`;
+  else if(b.t==='J')dim=hh<Math.min(w0,w1)?`Lebar ${ys} × panjang ${xs}`:`Lebar ${xs} × panjang ${ys}`;
+  else dim=`${xs} × ${ys}`;
+  return `<b>${b.lab?esc(b.lab)+' · ':''}${NM[b.t]}</b>${dim}<br><span>Luas ${fmt(A)} m²</span>`}
+let hov=null;
+function showTip(e){const t=e.target.closest&&e.target.closest('polygon[data-i]'),tp=$('tip'),o=last[sel];
+  if(!t||!o){hideTip();return}
+  if(hov!==t){if(hov)hov.classList.remove('hov');hov=t;t.classList.add('hov');tp.innerHTML=info(o.blocks[+t.dataset.i])}
+  const r=$('fig').getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;
+  tp.classList.add('on');const tw=tp.offsetWidth,th=tp.offsetHeight;
+  if(x+tw>r.width)x=e.clientX-r.left-tw-14;if(y+th>r.height)y=e.clientY-r.top-th-14;
+  tp.style.left=Math.max(0,x)+'px';tp.style.top=Math.max(0,y)+'px'}
+function hideTip(){$('tip').classList.remove('on');if(hov){hov.classList.remove('hov');hov=null}}
+$('plan').addEventListener('pointermove',showTip);
+$('plan').addEventListener('pointerdown',showTip);
+$('plan').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#plan'))hideTip()});
+const ro=new ResizeObserver(()=>draw());ro.observe($('fig'));
+render();
+}
+</script>
+</body>
+</html>
