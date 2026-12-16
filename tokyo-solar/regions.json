@@ -1,0 +1,38 @@
+{
+ "Tochigi": {
+  "small_mw": 454.1,
+  "large_mw": 2922.2
+ },
+ "Gunma": {
+  "small_mw": 451.8,
+  "large_mw": 2458.5
+ },
+ "Ibaraki": {
+  "small_mw": 613.0,
+  "large_mw": 4219.5
+ },
+ "Saitama": {
+  "small_mw": 944.0,
+  "large_mw": 1271.1
+ },
+ "Chiba": {
+  "small_mw": 770.2,
+  "large_mw": 2890.8
+ },
+ "Tokyo": {
+  "small_mw": 845.9,
+  "large_mw": 162.9
+ },
+ "Kanagawa": {
+  "small_mw": 725.7,
+  "large_mw": 362.8
+ },
+ "Yamanashi": {
+  "small_mw": 204.2,
+  "large_mw": 601.9
+ },
+ "Eastern Shizuoka": {
+  "small_mw": 231.9,
+  "large_mw": 444.6
+ }
+}

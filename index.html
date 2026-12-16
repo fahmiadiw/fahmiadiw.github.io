@@ -583,6 +583,7 @@ dialog::backdrop{background:rgba(5,10,22,.72)}
         <ul>
           <li><b>Facility access analysis (Pringsewu WebGIS).</b> Mapped 21 health facilities against 131 villages: 90% of residents live within 5 km of a puskesmas, but 1 in 5 live over 10 km from a general hospital. <a href="https://fahmiadiw.github.io/webgis-faskes-pringsewu/" target="_blank" rel="noopener">Open the live map →</a></li>
           <li><b>One-page diagnostics.</b> Four short analyses of Lampung health data: facility access, a data-quality audit, TB and workforce equity, and an antenatal care cascade. <a href="diagnostics/">See all four →</a></li>
+          <li><b>Tokyo solar curtailment (interactive).</b> Checked 4,464 half-hour records of public electricity data and showed how curtailment changed what the solar figures mean in 2026. <a href="tokyo-solar/">Explore the data →</a></li>
           <li><b>DHIS2 certified.</b> Introduction to DHIS2, HISP Centre, University of Oslo (Nov 2026): organisation units, data elements and indicators, periods, and how health information systems are structured.</li>
           <li><b>Maternal health GIS (West Nusa Tenggara).</b> Built spatial dashboards of facility distribution, population density and disease patterns for public health intervention planning.</li>
           <li><b>Remote marketing &amp; CRM automation (Canada).</b> Agreed default targeting rules with stakeholders, then automated list-building for a Toronto consultancy, turning a two-hour manual request into one step.</li>
@@ -716,10 +717,10 @@ const PROJECTS = [
     link:['https://fahmiadiw.github.io/webgis-faskes-pringsewu/','Open the live map →'] },
 ];
 const PERSONAS = {
-  ba:  { label:'Health Data & NGO',      order:[1,2,'d','c','g',5,0,3,4], feat:3, note:'Sorted for health data and NGO hiring: hospital analytics, public health mapping and health data diagnostics first.', memo:true, gis:true },
-  da:  { label:'Remote BI & Operations', order:[0,4,3,1,'c','g','d',2,5], feat:3, note:'Sorted for remote BI and operations hiring: workflow automation, the BA case study and process design first.', memo:true, gis:false },
-  gis: { label:'Geospatial & GIS',       order:[5,2,'g','d',1,0,'c',3,4], feat:2, note:'Sorted for geospatial hiring: the Pringsewu WebGIS and public health GIS first.', memo:false, gis:true },
-  all: { label:'Everything',       order:[0,1,2,3,4,5,'d','c','g'], feat:0, note:'Showing everything, in chronological order of impact.', memo:true, gis:false },
+  ba:  { label:'Health Data & NGO',      order:[1,2,'d','t','c','g',5,0,3,4], feat:3, note:'Sorted for health data and NGO hiring: hospital analytics, public health mapping and health data diagnostics first.', memo:true, gis:true },
+  da:  { label:'Remote BI & Operations', order:[0,4,3,'t',1,'c','g','d',2,5], feat:3, note:'Sorted for remote BI and operations hiring: workflow automation, the BA case study and process design first.', memo:true, gis:false },
+  gis: { label:'Geospatial & GIS',       order:[5,2,'t','g','d',1,0,'c',3,4], feat:2, note:'Sorted for geospatial hiring: the Pringsewu WebGIS and public health GIS first.', memo:false, gis:true },
+  all: { label:'Everything',       order:[0,1,2,3,4,5,'t','d','c','g'], feat:0, note:'Showing everything, in chronological order of impact.', memo:true, gis:false },
 };
 
 /* =====================================================================
@@ -832,6 +833,10 @@ icards.innerHTML = PROJECTS.map((p, i) => `
   <a class="icard" data-key="d" href="diagnostics/">
     <span class="n mono">↗ DIAGNOSTICS</span><span class="k mono">4 one-pagers · Lampung · 2026</span>
     <strong>Health data diagnostics</strong><span class="r">Access, data quality, district equity and antenatal care, where the headline number hides the real story</span><span class="go mono">See all four →</span>
+  </a>
+  <a class="icard" data-key="t" href="tokyo-solar/">
+    <span class="n mono">↗ INTERACTIVE</span><span class="k mono">Energy data · Tokyo area · 2026</span>
+    <strong>Tokyo’s solar data changed meaning</strong><span class="r">166 GWh of solar curtailed in May 2026, and why the public solar column alone understates it</span><span class="go mono">Explore the data →</span>
   </a>`;
 const dlg = $('#report'), note = $('#note');
 function openReport(i) {
