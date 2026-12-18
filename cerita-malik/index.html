@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Malik dan topi yang hanyut</title>
+<meta name="description" content="Cerita bergambar interaktif: Malik naik kapal selam mencari topinya dan bertemu 22 ikan.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#faf9f5;--ink:#3d3929;--soft:#6b6552;--line:#e3dfd2;--go:#c2593a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#262624;--ink:#f5f4ee;--soft:#c2c0b6;--line:#45443f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#262624;--ink:#f5f4ee;--soft:#c2c0b6;--line:#45443f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden auto;display:flex;flex-direction:column}
+button{font:800 17px/1 Nunito,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #ffd54a;outline-offset:2px;border-radius:14px}
+h1,h2,#story{font-family:"Source Serif 4",Georgia,serif;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#scene{position:relative;flex:1 1 0;min-height:320px;overflow:hidden;container-type:size;background:#2c8fa5}
+#scene>svg.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fish{position:absolute;width:min(40cqw,50cqh);padding:0;animation:drift 6s ease-in-out infinite alternate}
+.fish svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .6s}
+.fish.r svg{transform:scaleX(-1)}
+.fish.hit svg{animation:hop .8s}
+.fish b{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;background:#fffdf6;color:#3d3929;padding:7px 13px;border-radius:99px;font-size:clamp(14px,2.6cqmin,20px);line-height:1;opacity:0;transition:opacity .2s;z-index:2}
+.fish.on b{opacity:1}
+.fish.big{width:min(92cqw,125cqh)}
+.fish.shadow svg{filter:brightness(0) opacity(.42)}
+@keyframes drift{from{translate:-1.5cqw -1cqh}to{translate:1.5cqw 1.5cqh}}
+@keyframes hop{30%{transform:translateY(-12%) rotate(-12deg)}60%{transform:translateY(4%) rotate(10deg)}}
+#sub{position:absolute;left:4%;bottom:3%;width:min(36cqw,38cqh);animation:drift 4s ease-in-out infinite alternate;pointer-events:none}
+#sub svg{display:block;width:100%;overflow:visible}
+.bub{position:absolute;bottom:-30px;border-radius:50%;border:2px solid #ffffff90;background:#ffffff25;animation:up 9s linear infinite;pointer-events:none}
+@keyframes up{to{transform:translate(20px,-110cqh)}}
+#dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 24cqmax at var(--x,50%) var(--y,40%),#0000 35%,#020a1ae0 100%)}
+.prop{position:absolute;padding:0}
+.prop svg{display:block;width:100%;overflow:visible}
+#topi{width:min(30cqw,30cqh);left:52%;top:14%;transition:top 1.3s cubic-bezier(.5,0,.9,.6),left 1.3s,rotate 1.3s;animation:drift 1.4s ease-in-out infinite alternate}
+#topi.jatuh{top:80%;left:62%;rotate:200deg}
+.orang{position:absolute;bottom:20%;width:min(34cqw,38cqh);pointer-events:none}
+.orang svg{display:block;width:100%;overflow:visible}
+#buntal{left:50%;top:44%;width:min(62cqw,72cqh);transform:translate(-50%,-50%) scale(var(--s,1.15));transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+#buntal.kabur{animation:kabur 1.6s ease-in forwards}
+@keyframes kabur{20%{translate:30cqw -20cqh;rotate:200deg}40%{translate:-28cqw -16cqh;rotate:480deg}65%{translate:24cqw 18cqh;rotate:760deg}100%{translate:18cqw -8cqh;rotate:1080deg}}
+#judul{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(5cqh,60px) 16px 0;text-align:center;pointer-events:none}
+#judul h1{font-size:clamp(34px,8.5cqmin,72px);line-height:1.04;color:#fff;text-wrap:balance;max-width:12em;text-shadow:0 3px 0 #0b4a5e}
+#top{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:5}
+#top button{min-height:44px;padding:0 15px;border-radius:99px;background:#fffdf6;color:#3d3929;font-size:15px}
+
+#panel{flex:none;border-top:1px solid var(--line);padding:14px max(16px,4vw) 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 18px;align-items:center}
+#words{min-height:104px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+#story{font-size:clamp(20px,2.7vw,28px);line-height:1.28;font-weight:500;text-wrap:balance}
+#hint{margin:6px 0 0;color:var(--soft);font-size:16px}
+#next{background:var(--go);color:#fff;border-radius:16px;min-height:56px;padding:0 24px;font-size:19px}
+#back{border:1.5px solid var(--line);border-radius:16px;min-height:56px;padding:0 18px}
+#next.siap{animation:siap 1s ease-in-out infinite alternate}
+@keyframes siap{to{transform:scale(1.07)}}
+@media(max-width:640px){#panel{grid-template-columns:auto minmax(0,1fr)}#words{grid-column:1/-1;grid-row:1;min-height:126px}}
+
+#album{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding:20px max(16px,4vw) 48px}
+#album header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1100px;margin:auto}
+#album h2{font-size:clamp(28px,5vw,42px);line-height:1.05}
+#album h3{max-width:1100px;margin:26px auto 10px;font-size:20px}
+#tutup{background:var(--go);color:#fff;min-height:48px;padding:0 20px;border-radius:14px}
+.grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:12px}
+.grid button{border-radius:18px;padding:14px 10px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;align-items:center;min-height:150px;line-height:1.15}
+.grid svg{width:100%;max-height:100px;overflow:visible}
+.grid .belum svg{filter:brightness(0) opacity(.45)}
+.tawar button{background:#2f7d62}.laut button{background:#17658f}
+</style>
+</head>
+<body>
+<main id="scene" aria-label="Gambar cerita"></main>
+<section id="panel">
+  <button id="back">Balik</button>
+  <div id="words" aria-live="polite"><p id="story">Topi Malik hanyut! Ayo kita cari.</p><p id="hint"></p></div>
+  <button id="next">Mulai</button>
+</section>
+<section id="album" role="dialog" aria-modal="true" aria-label="Album ikan Malik" hidden>
+  <header><h2>Album ikan Malik</h2><button id="tutup">Tutup</button></header>
+  <p id="jumlah" style="max-width:1100px;margin:8px auto 0;color:var(--soft)"></p>
+  <h3>Ikan air tawar</h3><div class="grid tawar" id="gt"></div>
+  <h3>Ikan laut</h3><div class="grid laut" id="gl"></div>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+let uid=0;
+/* ---------- gambar ikan: semua menghadap ke kiri, viewBox 200x120 ---------- */
+const eye=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x-r*.2}" cy="${y}" r="${r*.62}" fill="#1c1b22"/><circle cx="${x-r*.4}" cy="${y-r*.28}" r="${r*.22}" fill="#fff"/>`;
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const L=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const sisik=(c,s=14)=>{let o='';for(let y=20,k=0;y<110;y+=s*.7,k++)for(let x=50+(k%2)*s/2;x<160;x+=s)o+=`M${x} ${y}q${s*.45} ${s*.4} 0 ${s*.8}`;return L(o,c,1.6)};
+const dots=(a,c,r)=>a.map(([x,y,q])=>`<circle cx="${x}" cy="${y}" r="${q||r}" fill="${c}"/>`).join('');
+const svg=(s,vb='0 0 200 120')=>`<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`;
+// badan dengan gradasi, corak terpotong badan, dan bayangan perut
+const B=(d,a,b,marks='',back='',front='')=>{const i='f'+(++uid);return svg(`<defs><linearGradient id="g${i}" x2="0" y2="1"><stop offset=".15" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="${i}"><path d="${d}"/></clipPath></defs>${back}<path d="${d}" fill="url(#g${i})"/><g clip-path="url(#${i})">${marks}<path d="M0 88Q90 112 200 70V130H0Z" fill="#00000018"/><path d="M0 40Q90 8 200 46V0H0Z" fill="#ffffff22"/></g>${front}`)};
+const STD='M12 63C34 26 92 18 160 55V68C96 104 36 98 12 63Z',TALL='M18 64C38 14 118 4 162 55V69C120 118 44 114 18 64Z',LONG='M6 62C28 40 92 40 166 55V66C96 84 30 84 6 62Z';
+const EKOR='M152 61L194 30Q180 61 194 92Z';
+const senyum=(x,y)=>L(`M${x} ${y}q7 7 14 3`,'#00000088',2.5);
+
+const IKAN={
+mas:{n:'Ikan Mas',t:1,s:'Kumisku pendek, mulutku suka monyong!',d:()=>B(STD,'#ef8a22','#ffdf8e',sisik('#c9620f'),P(EKOR,'#e86f1a')+P('M62 30Q96 0 142 46Z','#e86f1a')+P('M76 90L92 114L106 88ZM118 84L134 106L142 76Z','#e86f1a'),eye(40,54)+L('M18 70q-2 9 4 13M26 74q0 7 5 10','#b5560c',2.5)+P('M78 62q22 2 22 18q-18 2-22-18','#f9a53a'))},
+nila:{n:'Ikan Nila',t:1,s:'Badanku bergaris-garis, lihat!',d:()=>B(TALL,'#71867f','#dfe6d4',L('M66 10V115M86 10V115M106 10V115M126 10V115M145 10V115','#47595488',7),P('M154 62L190 34Q196 62 190 90Z','#8c7f86')+L('M170 48V78M179 42V83','#c75b62',3)+P('M54 30L62 12L70 22L78 6L86 17L96 3L104 15L116 5L122 18L150 26L148 50Z','#5d716b')+P('M100 100L112 118L144 92L146 78Z','#5d716b'),eye(46,52)+senyum(22,70)+P('M78 64q24 4 22 20q-20 0-22-20','#93a69b'))},
+gurame:{n:'Gurame',t:1,s:'Aku suka makan daun, kres kres!',d:()=>B('M10 56C44 12 124 6 164 54V70C128 120 60 116 34 82Q24 66 10 56Z','#9c8f95','#f1dcd2',sisik('#80737b',13),P('M156 62Q190 30 194 62Q190 94 156 62Z','#8b7b83')+P('M84 18Q128-4 158 46Z','#8b7b83')+P('M70 98Q116 130 156 78Z','#8b7b83')+L('M62 92Q84 122 128 118','#6f6068',3),eye(44,52)+L('M11 58q6 4 12 1','#5d4e56',3)+P('M78 62q22 2 20 18q-18 0-20-18','#b5a5aa'))},
+cupang:{n:'Ikan Cupang',t:1,s:'Siripku lebar seperti gaun pesta!',d:()=>B('M28 60C42 40 84 38 112 54V66C84 82 44 80 28 60Z','#2338a8','#4f7ef0',sisik('#17256f',11),P('M102 60C120 6 178 2 192 26Q180 34 198 48Q184 58 198 72Q182 80 190 98C168 120 116 112 102 60Z','#d42a55')+L('M112 60L176 18M112 60L186 48M112 60L186 74M112 60L170 102','#8e1741',2.5)+P('M62 46C66 0 112-6 124 10Q116 30 106 50Z','#d42a55')+P('M58 74C64 120 116 128 122 104Q112 84 104 68Z','#d42a55')+P('M50 74Q44 100 60 114Q64 90 60 74Z','#f0577c'),eye(46,56,6)+senyum(31,64))},
+arwana:{n:'Arwana',t:1,s:'Sisikku besar dan berkilau!',d:()=>B('M8 46C60 40 120 42 168 54V66C124 88 48 92 8 46Z','#d9482e','#ffc04d',sisik('#8d2415',18),P('M160 60Q186 34 192 60Q186 86 160 60Z','#b8321f')+P('M118 48Q142 22 162 52Z','#b8321f')+P('M106 78Q138 108 162 66Z','#b8321f'),eye(36,54,7)+L('M9 47L26 64','#7d2013',3)+L('M9 47Q0 40 4 28M12 46Q8 36 14 27','#b8321f',3)+P('M62 72Q90 80 96 102Q70 98 62 72Z','#e96a35'))},
+gabus:{n:'Ikan Gabus',t:1,s:'Aku bisa menghirup udara, lho!',d:()=>B(LONG,'#4d4632','#d8c99a',P('M54 36L66 62L78 36ZM88 36L100 64L112 36ZM122 40L132 64L144 40ZM70 90L80 68L90 90ZM106 90L116 68L126 90Z','#2b261a'),P('M158 60Q192 34 196 60Q192 88 158 60Z','#3c3626')+P('M58 46Q62 24 80 28L146 30Q160 36 158 56Z','#5b5239')+P('M88 76L96 94L146 88L156 64Z','#5b5239'),eye(34,52,6)+L('M8 63Q22 70 38 66','#221e14',3)+P('M56 64q20 0 22 14q-20 4-22-14','#7b6f4c'))},
+belida:{n:'Ikan Belida',t:1,s:'Punggungku bungkuk, badanku pipih!',d:()=>B('M8 46C30 40 48 8 82 12C126 18 162 52 194 78C150 100 60 108 34 70Q22 58 8 46Z','#8d9aa5','#eef1f0',dots([[92,66],[112,71],[132,75],[150,79]],'#2f3a44',6)+dots([[92,66],[112,71],[132,75],[150,79]],'#eef1f0',2.5),P('M36 74C60 122 150 116 198 78L150 80Z','#6d7b87')+L('M60 92L66 108M84 98L90 112M108 100L114 112M132 96L140 107','#55626d',2)+P('M96 18L104 0L112 24Z','#6d7b87'),eye(36,48,6.5)+L('M9 47Q20 58 32 60','#3d4953',3)+P('M62 64q18 2 18 16q-18 0-18-16','#a9b4bc'))},
+patin:{n:'Ikan Patin',t:1,s:'Kulitku licin, tidak bersisik!',d:()=>B('M10 66C20 36 84 24 162 54V64C110 92 34 98 10 66Z','#4b6178','#f7f8f5','',P('M154 59L196 24Q176 59 196 94Z','#5d748c')+P('M78 36L90 4L106 38Z','#5d748c')+P('M98 84Q126 112 146 72Z','#8fa2b4')+P('M134 44l12-12l5 18Z','#5d748c'),eye(34,64,6.5)+L('M12 70Q24 78 34 75','#2f3f50',2.5)+L('M14 60Q0 52 2 40M20 76Q16 90 26 98','#33465a',2.5)+P('M54 76L88 94L78 72Z','#6d849b'))},
+badut:{n:'Ikan Badut',s:'Rumahku di anemon. Geli-geli empuk!',d:()=>B('M16 62C30 24 100 16 160 52V72C102 108 34 102 16 62Z','#f76b12','#ffa13d',L('M62 8Q52 60 64 116','#15141a',22)+L('M62 8Q52 60 64 116','#fff',15)+L('M112 8Q98 60 112 116','#15141a',24)+L('M112 8Q98 60 112 116','#fff',17)+L('M154 30V96','#15141a',14)+L('M154 30V96','#fff',8),P('M152 62Q186 22 194 46Q186 62 194 78Q186 102 152 62Z','#15141a')+P('M154 62Q182 32 187 48Q180 62 187 76Q182 92 154 62Z','#f76b12')+P('M58 28Q82 0 100 20Q126 0 146 46Z','#15141a')+P('M64 28Q84 8 100 26Q124 10 140 44Z','#f76b12')+P('M96 94Q120 122 142 78Z','#15141a')+P('M102 92Q120 112 136 80Z','#f76b12'),eye(38,54,7.5)+senyum(20,70)+P('M76 60Q104 58 104 78Q88 92 76 60Z','#15141a')+P('M80 64Q98 62 99 76Q88 84 80 64Z','#ff8b25'))},
+botana:{n:'Botana Biru',s:'Ekorku kuning seperti pisang!',d:()=>B('M14 60C34 16 116 12 162 54V68C116 108 36 108 14 60Z','#1f63ea','#3a8cff',P('M52 44C80 14 130 22 166 50V74C140 66 130 84 104 80C84 76 92 56 76 58Q58 60 52 44Z','#10153a')+P('M100 54Q116 44 132 58Q118 74 100 54Z','#2a73f2'),P('M154 61L194 28Q184 61 194 94Z','#10153a')+P('M158 61L189 38Q181 61 189 84Z','#ffd21f')+P('M50 32Q96-2 156 48Z','#10153a')+P('M60 96Q112 122 152 76Z','#10153a'),eye(40,52,7)+senyum(18,68)+P('M72 64Q98 64 98 82Q82 84 72 64Z','#ffd21f'))},
+kakaktua:{n:'Ikan Kakaktua',s:'Mulutku seperti paruh. Karang kukunyah, kriuk!',d:()=>B('M18 60C30 24 96 16 162 52V70C100 106 34 102 18 60Z','#12a89a','#7fe3b4',sisik('#e45f9c',15)+P('M0 20H50Q62 60 48 110H0Z','#1fbfa6')+L('M22 74Q44 80 56 70M28 44Q46 40 58 50','#e45f9c',5),P('M154 61Q182 22 198 28Q184 60 198 96Q180 96 154 61Z','#1a7fd0')+L('M164 61Q182 34 192 34M164 61Q182 90 192 90','#e45f9c',4)+P('M58 30Q108-2 152 48Z','#e45f9c')+P('M92 94Q122 116 148 76Z','#e45f9c'),P('M10 60Q10 50 24 50L27 60ZM11 62Q12 74 26 72L27 62Z','#fff4d8')+eye(42,52,7)+P('M76 60Q104 60 104 78Q86 86 76 60Z','#1a7fd0'))},
+kupu:{n:'Ikan Kupu-Kupu',s:'Mulutku kecil dan lancip. Mmmuah!',d:()=>B('M4 64L34 48C54 4 136 0 152 54V70C134 124 58 118 36 80Z','#ffd21a','#fff3a6',L('M84 18L62 106M102 14L80 112M120 16L98 112M138 26L118 108','#e79a00',3.5)+L('M50 16Q40 60 54 112','#1b1a22',14),P('M146 62L180 40Q186 62 180 84Z','#fff')+L('M166 49V75','#1b1a22',5)+P('M66 20Q120-14 158 44L146 56Z','#f2a900')+P('M66 104Q120 134 158 80L146 68Z','#f2a900'),eye(47,56,6.5)+P('M78 62Q100 62 100 78Q84 80 78 62Z','#ffe468'))},
+kudalaut:{n:'Kuda Laut',s:'Aku juga ikan! Di keluargaku, yang hamil bapaknya!',d:()=>svg(`${P('M128 46Q156 44 150 72Q140 82 126 74Z','#ffb03b')}<path d="M98 36C124 40 132 62 120 80C112 94 104 98 110 108C118 118 132 108 124 100" fill="none" stroke="#e0651f" stroke-width="13" stroke-linecap="round"/>${P('M84 26C102 12 126 22 130 48C134 74 116 92 106 98C92 88 88 66 96 50Q84 46 84 26Z','#f58a2c')}${P('M60 30H92V42H60Q54 36 60 30Z','#f58a2c')}${P('M92 16l4-12l7 9l8-9l3 12l10-4l-2 14Z','#e0651f')}${L('M99 58Q112 62 127 56M97 69Q110 74 124 68M99 80Q108 84 118 80','#c9520f',3)}${eye(93,28,6.5)}${L('M60 37h7','#a8430b',2.5)}`)},
+tuna:{n:'Ikan Tuna',s:'Aku perenang cepat. Wuuus!',d:()=>B('M8 62C40 28 108 30 170 57V65C108 94 40 94 8 62Z','#173f7d','#eef4f8',P('M0 64Q90 52 200 60V130H0Z','#d4dfe8'),P('M164 61L190 18Q180 61 190 104Z','#173f7d')+P('M82 36L96 14L108 40Z','#173f7d')+P('M112 40Q124 8 138 4Q128 28 130 46ZM112 80Q124 112 138 116Q128 92 130 74Z','#f7c325')+P('M138 47l8-8l1 11ZM149 51l8-7l1 10ZM138 74l8 8l1-11ZM149 70l8 7l1-10Z','#f7c325'),eye(34,56,7)+L('M9 63Q22 71 32 68','#173f7d',2.5)+P('M62 62Q92 64 106 80Q76 82 62 62Z','#234f92'))},
+layaran:{n:'Ikan Layaran',s:'Siripku lebar seperti layar kapal!',d:()=>B('M2 68L46 56C80 44 130 48 172 62V68C130 84 78 88 44 74Z','#1d4b9a','#e3ecf3',L('M92 40V92M108 40V92M124 40V92M140 40V92','#7fb6e8',3),P('M166 65L194 30Q184 65 194 100Z','#173a78')+P('M58 56C52 22 70 0 92 4Q126-6 156 60Z','#2c5fc4')+L('M72 50L72 12M88 50L92 8M104 50L112 10M120 54L132 22','#173a78',2)+dots([[80,26],[98,24],[84,40],[102,38],[118,34],[118,46]],'#173a78',3)+P('M74 82L84 110L92 82Z','#2c5fc4'),eye(54,62,6)+L('M34 69Q44 74 54 73','#122c5c',2))},
+martil:{n:'Hiu Martil',s:'Kepalaku seperti palu. Tok tok tok!',d:()=>B('M22 60C50 34 110 34 170 56V64C110 88 50 88 22 60Z','#74899a','#f3f5f5',L('M62 54v15M70 53v16M78 53v15','#4e6272',3),P('M162 60L198 8Q184 54 192 88Q176 78 162 60Z','#667b8c')+P('M86 42Q100 4 116 2Q110 24 122 46Z','#667b8c')+P('M78 78L108 114L110 74Z','#667b8c'),P('M8 18Q22 8 30 24Q36 46 44 60Q36 76 30 98Q22 112 8 102Q16 60 8 18Z','#667b8c')+P('M13 24Q20 18 25 28Q32 58 25 94Q20 102 13 97Q21 60 13 24Z','#8399aa')+eye(17,25,7)+eye(17,96,7)+L('M36 72Q44 80 54 76','#41525f',2.5))},
+manta:{n:'Pari Manta',s:'Sayapku lebar. Aku terbang di dalam air!',d:()=>svg(`${L('M100 92Q104 108 122 118','#1d2c45',4)}${P('M100 22C124 22 150 40 198 30C180 62 140 92 100 96C60 92 20 62 2 30C50 40 76 22 100 22Z','#2a3f60')}${P('M100 42C130 46 150 52 172 46C150 72 124 88 100 90C76 88 50 72 28 46C50 52 70 46 100 42Z','#eef3f5')}${P('M78 30Q68 12 78 4Q88 16 90 28ZM122 30Q132 12 122 4Q112 16 110 28Z','#1d2c45')}${P('M82 34Q100 28 118 34Q112 50 100 50Q88 50 82 34Z','#16233a')}${L('M84 62l6 6M82 70l6 6M116 62l-6 6M118 70l-6 6','#8ea0b0',3)}${eye(70,34,6)}${eye(130,34,6)}`)},
+hiupaus:{n:'Hiu Paus',s:'Aku ikan terbesar di dunia, tapi makanku kecil-kecil!',d:()=>B('M6 50Q10 38 44 34C90 24 140 38 178 56V64C130 86 60 98 22 84Q4 74 6 50Z','#2d5675','#e9f1f3',P('M0 72Q90 88 200 58V130H0Z','#dfeaed')+L('M66 24V76M84 24V76M102 24V76M120 28V74M138 34V70','#6f9ab8',1.6)+dots([[40,42],[52,38],[50,50],[60,46],[58,58],[75,40],[75,52],[75,64],[93,38],[93,50],[93,62],[111,42],[111,53],[111,64],[129,46],[129,57],[147,50],[147,59],[160,56]],'#fff',2.6),P('M170 60L198 12Q188 56 194 86Q180 76 170 60Z','#2d5675')+P('M104 38L122 12L130 44Z','#254a66')+P('M76 82L104 112L106 78Z','#254a66'),eye(30,56,4.5)+L('M6 58Q14 68 32 66','#16324a',3)+L('M50 58v14M55 58v14M60 58v14','#1c3d56',1.8))},
+sungut:{n:'Ikan Sungut Ganda',s:'Aku punya lampu di kepala. Byar!',d:()=>B('M22 66C24 24 96 8 148 50V74C108 120 40 118 22 66Z','#5a3b52','#8c5c74',dots([[90,40],[108,50],[96,84],[116,76],[130,62]],'#40283a',4),P('M142 62Q180 34 188 62Q180 92 142 62Z','#47303f')+P('M96 22l14-12l4 16l14-6l0 20Z','#47303f')+P('M98 106l10 13l20-24Z','#47303f')+L('M72 24Q60-6 30 4','#8c5c74',4)+'<circle cx="27" cy="7" r="19" fill="#fff59a44"/><circle cx="27" cy="7" r="9" fill="#fff59a"/>',P('M22 66Q50 62 76 72Q66 100 38 96Q24 84 22 66Z','#26121f')+P('M26 66l4 12l5-12l5 13l5-12l5 13l5-12l5 13l5-11ZM34 94l3-11l5 12l4-12l5 11l4-10l4 7Z','#fff8e0')+eye(56,46,8))},
+lentera:{n:'Ikan Lentera',s:'Badanku berkelap-kelip!',d:()=>B('M16 62C40 28 100 28 160 56V66C100 92 40 92 16 62Z','#2f4878','#8fa8cf',dots([[50,82],[66,85],[82,85],[98,83],[114,79],[130,75],[60,70],[84,72],[108,70]],'#8ffcff',4),P('M154 61L188 36Q178 61 188 86Z','#2a3f68')+P('M86 34L100 14L116 42Z','#2a3f68')+dots([[66,85,9],[98,83,9],[130,75,9]],'#8ffcff33'),eye(42,54,12)+senyum(20,70))},
+rajalaut:{n:'Ikan Raja Laut',s:'Aku ikan purba. Saudaraku tinggal di laut Sulawesi!',d:()=>B('M10 62C26 32 100 28 158 48V74C100 94 30 94 10 62Z','#3d5a85','#6f8db3',dots([[70,46,5],[86,64,6],[104,50,5],[120,68,6],[138,56,5],[66,74,5],[102,78,4]],'#dfe9f2'),P('M150 48Q186 22 190 50L198 61L190 72Q186 102 150 74Z','#33507a')+P('M70 38L78 12L94 14L98 36Z','#33507a')+P('M106 44Q112 18 130 10Q138 26 124 46ZM106 80Q112 106 132 112Q138 94 124 76ZM62 80Q54 104 70 114Q84 102 82 80Z','#33507a'),eye(36,54,7)+L('M11 64Q24 74 42 70','#20375a',3)+L('M62 68L74 88','#4d6d9b',10))},
+buntal:{n:'Ikan Buntal',s:'Kalau kaget, badanku menggembung!',d:(topi)=>{let s='';for(let a=0;a<360;a+=20){const r=a*Math.PI/180,c=Math.cos(r),q=Math.sin(r);s+=`M${100+c*62-q*5} ${64+q*48+c*5}L${100+c*76} ${64+q*61}L${100+c*62+q*5} ${64+q*48-c*5}Z`}
+return B('M34 64A66 52 0 1 1 166 64A66 52 0 1 1 34 64Z','#e8b53a','#fff6d6',dots([[84,28,7],[108,22,6],[132,34,8],[120,48,5],[148,54,6],[98,42,5]],'#8a5a1c'),P('M160 64Q188 42 192 64Q188 86 160 64Z','#d99a24')+P(s,'#c98b1e'),eye(58,50,11)+`<ellipse cx="42" cy="72" rx="8" ry="6" fill="#d9604c"/><ellipse cx="41" cy="72" rx="4" ry="3" fill="#6d2018"/>`+P('M96 64Q124 56 124 76Q110 88 96 64Z','#d99a24')+(topi?`<g transform="translate(56 -34) scale(.72)">${TOPI}</g>`:''))}}
+};
+/* ---------- tokoh ---------- */
+const TOPI=P('M30 62C28 18 104 12 110 60Z','#d8342b')+P('M70 22C90 20 108 34 110 60H84Q86 36 70 22Z','#b3241f')+P('M2 66Q26 50 112 58V66Q50 64 8 74Z','#b3241f')+'<circle cx="70" cy="22" r="5" fill="#ffd54a"/>'+P('M56 36l4 8l9 1l-7 6l2 9l-8-5l-8 5l2-9l-7-6l9-1Z','#ffd54a');
+const kepala=(dewasa)=>`<ellipse cx="22" cy="62" rx="8" ry="11" fill="#c98652"/><ellipse cx="98" cy="62" rx="8" ry="11" fill="#c98652"/><path d="M22 54C22 14 98 14 98 54C98 92 80 106 60 106S22 92 22 54Z" fill="#dc9f6b"/><path d="M18 56C12 10 46 2 64 6C98 4 108 30 102 56Q94 48 90 36Q60 44 40 32Q26 42 18 56Z" fill="#211a1c"/><circle cx="43" cy="62" r="5.5" fill="#211a1c"/><circle cx="77" cy="62" r="5.5" fill="#211a1c"/><circle cx="41" cy="60" r="1.8" fill="#fff"/><circle cx="75" cy="60" r="1.8" fill="#fff"/>${L('M36 51q7-5 13-1M71 50q7-4 13 1','#211a1c',3)}<circle cx="34" cy="77" r="7" fill="#ee7f64" opacity=".5"/><circle cx="86" cy="77" r="7" fill="#ee7f64" opacity=".5"/>${P('M44 78Q60 84 76 78Q72 97 60 97T44 78Z','#8d2b2b')}${P('M48 80Q60 85 72 80L71 85Q60 88 49 85Z','#fff')}`;
+const topiK='<g transform="translate(8 -22) scale(.86)">'+TOPI+'</g>';
+const orang=(baju,celana,topi)=>svg(`${P('M42 178h16v42H40ZM64 178h16l2 42H64Z','#dc9f6b')}${P('M36 218h24v10H30Q30 220 36 218ZM64 218h22q6 2 6 10H64Z','#5c4334')}${P('M34 156h54l-2 34H64l-3-14l-3 14H35Z',celana)}${P('M34 108Q60 98 88 108L104 148L90 154L88 166H34L32 154L18 148Z',baju)}${P('M18 148l14 6q-4 16-12 14t-2-20ZM104 148l-14 6q4 16 12 14t2-20Z','#dc9f6b')}${kepala()}${topi?topiK:''}`,'0 -20 122 252');
+const kapal=topi=>svg(`<path d="M196 92l26-18v54l-26-18Z" fill="#e08a12"/><ellipse cx="228" cy="101" rx="6" ry="27" fill="#8d9aa3"/>
+<g transform="translate(58 -24) scale(.86)">${kepala()}${topi?topiK:''}</g>
+<path d="M56 78A54 62 0 0 1 164 78Z" fill="#c9f3ff" opacity=".28"/><path d="M56 78A54 62 0 0 1 164 78" fill="none" stroke="#fff" stroke-width="4"/><path d="M70 60Q76 34 94 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<rect x="14" y="70" width="192" height="76" rx="38" fill="#ffc928"/><path d="M20 120Q110 140 200 118Q190 146 168 146H52Q28 146 20 120Z" fill="#e59b14"/><rect x="44" y="70" width="132" height="10" rx="5" fill="#e59b14"/>
+${[64,110,156].map(x=>`<circle cx="${x}" cy="108" r="15" fill="#e59b14"/><circle cx="${x}" cy="108" r="10" fill="#8be0f0"/>`).join('')}<path d="M8 100h14v18H8Z" fill="#fff4b0"/>`,'0 -50 240 200');
+
+/* ---------- latar ---------- */
+const bg=(top,bot,isi)=>`<svg class="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="air" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="1200" height="800" fill="url(#air)"/>${isi}</svg>`;
+const sinar=P('M180 0L60 800H260L300 0ZM520 0L470 800H700L620 0ZM900 0L960 800H1130L990 0Z','#ffffff16');
+const rumput=(xs,c)=>xs.map((x,i)=>{const h=150+(i*67)%170;return P(`M${x} 800C${x-34} ${800-h*.4} ${x+36} ${800-h*.7} ${x} ${800-h}C${x+54} ${800-h*.7} ${x-6} ${800-h*.4} ${x+26} 800Z`,c)}).join('');
+const batu=c=>P('M0 800V742Q60 700 130 740Q190 690 280 748Q400 770 520 744Q600 712 690 752Q820 776 920 736Q1000 690 1080 738Q1150 716 1200 746V800Z',c);
+const karang=(x,y,s,c,d)=>`<g transform="translate(${x} ${y}) scale(${s})">${L('M0 0V-60M0-40Q-40-50-40-100M0-60Q4-100-10-140M0-50Q44-60 44-120M-40-84Q-62-92-64-120M44-96Q66-100 70-130',d,24)}${L('M-3 0V-60M-3-40Q-43-50-43-100M-3-60Q1-100-13-140M-3-50Q41-60 41-120M-43-84Q-65-92-67-120M41-96Q63-100 67-130',c,16)}</g>`;
+const otak=(x,y,r,c,d)=>`<path d="M${x-r} ${y}A${r} ${r*.8} 0 0 1 ${x+r} ${y}Z" fill="${c}"/>${L(`M${x-r*.6} ${y-r*.2}q${r*.2} ${-r*.3} ${r*.4} 0t${r*.4} 0t${r*.4} 0M${x-r*.35} ${y-r*.5}q${r*.17} ${-r*.2} ${r*.35} 0t${r*.35} 0`,d,6)}`;
+const kawanan=(x,y,c)=>{let o='';for(let i=0;i<14;i++){const a=x+(i%5)*44+(i*17)%23,b=y+Math.floor(i/5)*34+(i*11)%17;o+=`M${a} ${b}q14-10 26 0l9-6v12l-9-6q-12 10-26 0Z`}return P(o,c)};
+const tepi=bg('#8fd8ee','#ffe9b8',`<circle cx="960" cy="150" r="74" fill="#ffd54a"/><circle cx="960" cy="150" r="106" fill="#ffd54a33"/>${P('M120 170q10-44 62-34q26-44 74-10q50-8 46 44Z','#fff')+P('M620 110q8-34 48-26q22-34 60-8q40-6 36 34Z','#ffffffcc')}${P('M0 470Q180 330 380 440Q600 300 820 430Q1010 330 1200 440V800H0Z','#8cc79a')}${P('M0 540Q260 440 540 520Q860 450 1200 530V800H0Z','#58a86b')}${[70,1080,1160].map((x,i)=>`<rect x="${x-9}" y="${400+i*14}" width="18" height="130" fill="#7a5236"/><circle cx="${x}" cy="${370+i*14}" r="66" fill="#3f8d56"/><circle cx="${x+20}" cy="${354+i*14}" r="44" fill="#57a868"/>`).join('')}${P('M0 640Q300 596 640 640T1200 626V800H0Z','#3c9ab8')}${P('M0 690Q300 650 640 690T1200 676V800H0Z','#2b819f')}${L('M120 700h90M380 730h130M760 690h110M950 740h120M560 768h90','#a9e2ee',6)}${P('M0 800V650Q70 600 120 660L170 800Z','#3f8d56')}`);
+const BG={tepi,
+sungai:bg('#8ed8b4','#1f7a68',sinar+P('M0 560Q300 470 620 560T1200 520V800H0Z','#1c6f5f80')+rumput([60,110,470,820,1010,1070,1130],'#2f9a5a')+batu('#8a7a5c')+rumput([20,1100,1160],'#1d7444')),
+besar:bg('#b8cf87','#2b5c46',sinar+P('M0 500Q240 420 520 520T1200 470V800H0Z','#2a5c4680')+P('M640 800L760 640Q900 600 1190 560L1200 610Q960 650 830 690L780 800Z','#5d4530')+P('M900 625L870 520L900 516L944 614Z','#5d4530')+batu('#6b5a3c')+rumput([40,90,560,1120],'#3d8a4c')),
+karang:bg('#7fe6e6','#1389a8',sinar+P('M0 600Q260 480 560 590T1200 540V800H0Z','#0f7c9a80')+P('M0 800V720Q300 680 620 720T1200 700V800Z','#f0dca8')+karang(90,760,1.2,'#ff7a8a','#d9495f')+karang(1110,750,1.4,'#b480e8','#8550bd')+karang(760,770,.8,'#ffb03b','#dd7f10')+otak(430,760,74,'#f58fc0','#cc5c95')+otak(940,770,60,'#ffd76a','#d99f25')+rumput([250,590],'#2ba678')),
+lepas:bg('#46b8e8','#0b3a78',sinar+kawanan(820,90,'#ffffff30')+kawanan(120,420,'#0a2f6440')+P('M0 800V760Q300 690 600 770T1200 740V800Z','#08285680')),
+dalam:bg('#123a6b','#040d22',P('M0 800V560Q90 500 150 620Q240 600 290 720Q520 690 640 740Q860 760 920 620Q1010 520 1080 600Q1140 540 1200 570V800Z','#0a1f40')+P('M0 800V740Q200 690 420 760T900 750T1200 720V800Z','#142c50')+dots([[180,140],[420,70],[700,180],[980,90],[1120,320],[300,360],[610,420]],'#8ffcff66',3))};
+
+/* ---------- cerita ---------- */
+const CERITA=[
+{bg:'lepas',jenis:'sampul',t:'Topi Malik hanyut! Ayo kita cari sambil menyebut nama-nama ikan.',b:'Mulai'},
+{bg:'tepi',jenis:'jatuh',t:'Wuuus! Angin nakal meniup topi merah Malik.',h:'Sentuh topinya!',a:'Plung! Topi itu jatuh ke sungai, lalu hanyut. Malik cepat-cepat naik kapal selam.'},
+{bg:'sungai',ikan:['mas','nila','gurame','cupang'],t:'“Halo, ikan sungai! Kalian lihat topiku?” tanya Malik.',a:'“Topi merah? Hanyut ke sungai besar!” kata mereka.'},
+{bg:'besar',ikan:['arwana','belida','gabus','patin'],t:'Di sungai besar, airnya lebih dalam. Siapa saja yang tinggal di sini?',a:'“Topimu lewat tadi! Pergi ke laut!”'},
+{bg:'karang',ikan:['badut','botana','kakaktua','kupu','kudalaut'],t:'Byur! Sampai di laut. Warna-warni sekali!',a:'“Topimu dibawa ombak ke laut lepas!”'},
+{bg:'lepas',ikan:['tuna','layaran','martil','manta'],t:'Di laut lepas, ikannya besar-besar dan cepat-cepat.',a:'Tiba-tiba, semua ikan minggir. Ada yang datang...'},
+{bg:'lepas',ikan:['hiupaus'],jenis:'bayang',t:'Waaah! Bayangan siapa ini? Besaaar sekali!',h:'Coba tebak, lalu sentuh bayangannya!',a:'“Jangan takut, Malik. Topimu tenggelam ke laut dalam.”'},
+{bg:'dalam',ikan:['sungut','lentera','rajalaut'],jenis:'senter',t:'Gelap sekali di laut dalam. Untung Malik punya senter!',h:'Geser jari untuk menyalakan senter. Cari tiga ikan!',a:'“Sssst... pencuri topimu ada di balik batu itu!”'},
+{bg:'karang',jenis:'buntal',t:'Ketemu! Topi Malik tersangkut di kepala Ikan Buntal. Dia menggembung karena kaget!',h:'Gelitiki Ikan Buntal sampai kempes!',a:'PFFFFFT! Ikan Buntal kempes dan terbang berputar-putar. Topinya lepas!'},
+{bg:'tepi',jenis:'pulang',t:'Malik pulang membawa topinya. “Babap! Tadi aku ketemu banyak ikan!”',b:'Baca lagi'}];
+// posisi ikan [kiri%, atas%]; kuda laut mendapat tempat di dekat dasar
+const POS={4:[[6,6],[54,12],[8,39],[55,46]],5:[[5,5],[54,9],[6,37],[55,40],[36,65]],3:[[8,10],[52,24],[40,56]],1:[[4,10]]};
+let i=0,ketemu=new Set(),lokal=new Set(),suara=true,mulai=false,gelitik=0,beres=false;
+
+/* ---------- suara ---------- */
+let ac;
+const bunyi=(a,b,d=.18,type='sine',v=.16)=>{if(!suara)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}};
+const bicara=s=>{try{const z=window.speechSynthesis;if(!z)return;z.cancel();if(!suara||!mulai)return;const vs=z.getVoices(),v=vs.find(x=>/^(id|in)([-_]|$)/i.test(x.lang));if(vs.length&&!v)return;const u=new SpeechSynthesisUtterance(s.replace(/[“”]/g,''));u.lang='id-ID';if(v)u.voice=v;u.rate=.92;u.pitch=1.15;z.speak(u)}catch(e){}};
+try{speechSynthesis.getVoices()}catch(e){}
+
+/* ---------- tampilan ---------- */
+const kata=(s,h='')=>{$('story').textContent=s;$('hint').textContent=h};
+const siap=()=>{beres=true;$('next').classList.add('siap')};
+const sebut=k=>{const f=IKAN[k];ketemu.add(k);kata(f.n+'!',f.s);bicara(f.n+'! '+f.s)};
+const ikanBtn=(k,p,j,x='')=>`<button class="fish ${j%2?'r':''} ${x}" data-k="${k}" aria-label="Ikan, sentuh untuk tahu namanya" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${j*1.7}s;${k==='kudalaut'?'width:min(38cqw,44cqh)':''}">${IKAN[k].d()}<b>${IKAN[k].n}</b></button>`;
+let tunda;
+function gambar(ucap=true){
+  clearTimeout(tunda);const c=CERITA[i],S=$('scene');lokal=new Set();gelitik=0;beres=false;
+  let h=BG[c.bg];
+  if(c.bg!=='tepi')h+=[8,27,46,68,88].map((x,n)=>`<i class="bub" style="left:${x}%;width:${10+n*5%17}px;height:${10+n*5%17}px;animation-delay:-${n*2.1}s"></i>`).join('');
+  if(c.ikan)h+=c.ikan.map((k,j)=>ikanBtn(k,POS[c.ikan.length][j],j,c.jenis==='bayang'?'big shadow':'')).join('');
+  if(c.jenis==='sampul')h+=`<div class="fish" style="left:3%;top:32%;width:min(34cqw,36cqh)">${IKAN.botana.d()}</div><div class="fish r" style="left:64%;top:30%;width:min(34cqw,36cqh)">${IKAN.badut.d()}</div><div class="fish r" style="left:66%;top:66%;width:min(30cqw,34cqh)">${IKAN.kupu.d()}</div><div class="fish" style="left:2%;top:68%;width:min(30cqw,32cqh)">${IKAN.mas.d()}</div><div id="sub" style="left:50%;bottom:8%;width:min(58cqw,62cqh);transform:translateX(-50%)">${kapal()}</div><div id="judul"><h1>Malik dan topi yang hanyut</h1></div>`;
+  if(c.jenis==='jatuh')h+=`<div class="orang" style="left:10%">${orang('#ffc928','#2f6fc0')}</div><button class="prop" id="topi" aria-label="Topi merah Malik">${svg(TOPI,'0 0 120 80')}</button>`;
+  if(c.jenis==='buntal')h+=`<button class="prop" id="buntal" aria-label="Gelitiki Ikan Buntal">${IKAN.buntal.d(true)}</button>`;
+  if(c.jenis==='pulang')h+=`<div class="orang" style="left:14%;width:min(30cqw,27cqh)">${orang('#ffc928','#2f6fc0',true)}</div><div class="orang" style="left:50%;width:min(40cqw,36cqh)">${orang('#3f9a5f','#55463a')}</div>`;
+  if(c.jenis==='senter')h+='<div id="dark"></div>';
+  if(c.ikan||c.jenis==='buntal')h+=`<div id="sub">${kapal()}</div>`;
+  h+=`<div id="top">${i?'<button id="alb">Album</button>':''}<button id="snd" aria-pressed="${suara}">${suara?'Suara: nyala':'Suara: mati'}</button></div>`;
+  S.style.touchAction=c.jenis==='senter'?'none':'manipulation';
+  S.innerHTML=h;
+  let hint=c.h||(c.ikan?'Sebut namanya, lalu sentuh ikannya!':'');
+  if(c.jenis==='pulang')hint=`Malik sudah bertemu ${ketemu.size} dari ${Object.keys(IKAN).length} ikan. Lihat semuanya di Album!`;
+  kata(c.t,hint);$('next').textContent=c.b||'Lanjut';$('next').classList.remove('siap');$('back').style.visibility=i?'visible':'hidden';
+  if(ucap)bicara(c.t+' '+(c.h||''));
+}
+const akhir=(ms)=>{const n=i;siap();tunda=setTimeout(()=>{if(i!==n)return;const c=CERITA[i];kata(c.a,'Ayo lanjut!');bicara(c.a)},ms)};
+$('scene').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;mulai=true;
+  if(b.id==='snd'){suara=!suara;b.textContent=suara?'Suara: nyala':'Suara: mati';b.setAttribute('aria-pressed',suara);if(!suara)try{speechSynthesis.cancel()}catch(e){}else{bunyi(500,900);bicara(CERITA[i].t)}return}
+  if(b.id==='alb')return album();
+  if(b.id==='topi'){if(beres)return;b.classList.add('jatuh');bunyi(900,300,1,'sine',.1);setTimeout(()=>bunyi(300,90,.3),1200);akhir(1400);return}
+  if(b.id==='buntal'){
+    if(beres)return;gelitik++;
+    if(gelitik<5){b.style.setProperty('--s',1.15-gelitik*.13);bunyi(500+gelitik*90,900+gelitik*90,.14,'triangle');const s=['Hihihi!','Hahaha! Geli!','Aduh, ampun! Hihihi!','Hampir kempes... HAHAHA!'][gelitik-1];kata(s,'Gelitiki lagi!');bicara(s)}
+    else{b.innerHTML=IKAN.buntal.d();b.style.setProperty('--s',.42);b.classList.add('kabur');$('sub').innerHTML=kapal(true);ketemu.add('buntal');bunyi(190,55,1.5,'sawtooth',.14);akhir(1500)}
+    return}
+  if(b.dataset.k){
+    clearTimeout(tunda);const k=b.dataset.k;b.classList.remove('shadow','hit');void b.offsetWidth;b.classList.add('on','hit');b.setAttribute('aria-label',IKAN[k].n);
+    lokal.add(k);bunyi(380,820);sebut(k);if(lokal.size===CERITA[i].ikan.length)akhir(4800)}
+});
+const senter=e=>{const d=$('dark');if(!d)return;const r=$('scene').getBoundingClientRect();d.style.setProperty('--x',e.clientX-r.left+'px');d.style.setProperty('--y',e.clientY-r.top+'px')};
+$('scene').addEventListener('pointermove',senter);$('scene').addEventListener('pointerdown',senter);
+
+const ke=n=>{mulai=true;if(n>=CERITA.length){n=0;ketemu.clear()}if(n<0)return;i=n;bunyi(300,520,.15);gambar()};
+$('next').onclick=()=>ke(i+1);$('back').onclick=()=>ke(i-1);
+addEventListener('keydown',e=>{if(!$('album').hidden){if(e.key==='Escape')tutup();return}if(e.key==='ArrowRight')ke(i+1);if(e.key==='ArrowLeft')ke(i-1)});
+
+/* ---------- album ---------- */
+function album(){
+  try{speechSynthesis.cancel()}catch(e){}
+  const isi=t=>Object.entries(IKAN).filter(([,f])=>!!f.t===t).map(([k,f])=>`<button data-k="${k}" class="${ketemu.has(k)?'':'belum'}">${f.d()}<span>${ketemu.has(k)?f.n:'Siapa aku?'}</span></button>`).join('');
+  $('gt').innerHTML=isi(true);$('gl').innerHTML=isi(false);hitung();$('album').hidden=false;$('album').scrollTop=0;$('tutup').focus();
+}
+const hitung=()=>$('jumlah').textContent=`${ketemu.size} dari ${Object.keys(IKAN).length} ikan sudah ketemu. Tebak bayangannya, lalu sentuh!`;
+const tutup=()=>{$('album').hidden=true;if(CERITA[i].jenis==='pulang')gambar(false)};
+$('album').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=IKAN[b.dataset.k];ketemu.add(b.dataset.k);b.classList.remove('belum');b.querySelector('span').textContent=f.n;hitung();bunyi(380,820);bicara(f.n+'! '+f.s)});
+$('tutup').onclick=tutup;
+
+const hot=window.claude?.hot;
+const start=d=>{if(d&&d.k&&!mulai){i=Math.min(d.i|0,CERITA.length-1);ketemu=new Set(d.k.filter(k=>IKAN[k]));suara=d.s!==false;gambar(false)}};
+gambar(false); // langsung tampil, tidak menunggu apa pun
+try{hot?.snapshot?.(()=>({i,k:[...ketemu],s:suara}));hot?.ready?hot.ready(start):start(hot?.data)}catch(e){}
+}
+</script>
+</body>
+</html>
