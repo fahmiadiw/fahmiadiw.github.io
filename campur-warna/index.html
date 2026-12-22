@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campur Warna Malik</title>
+<meta name="claude:search" content="Game anak untuk belajar mencampur warna. Seret cat merah, kuning, biru, putih, atau hitam ke mangkuk air, lalu air dan ikannya berubah menjadi warna campuran. Ada koleksi 12 ikan warna dan tombol mulai ulang. Color mixing game for kids, drag and drop, phone friendly.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#262624);--ink:light-dark(#141413,#faf9f5);--soft:light-dark(#5e5d59,#c2c0b6);--card:light-dark(#fff,#30302e);--line:light-dark(#dedcd1,#4a4945);--acc:#b8532f;--tank:light-dark(#d3ebf2,#17404e);--tankink:light-dark(#0d3b49,#dff4fa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:auto;padding:12px 16px 28px}
+h1,h2,#name{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #3f8fd6;outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(25px,7.4vw,36px)}
+#snd{width:48px;padding:0;display:grid;place-items:center;flex:none}
+#stage{position:relative;width:min(100%,66vh,480px);min-width:280px;aspect-ratio:1/1;margin:6px auto 0}
+#bowl{position:absolute;left:21%;top:23%;width:58%;overflow:visible;transition:transform .2s}
+#bowl.near{transform:scale(1.07)}
+#water,.fc{transition:fill 1.1s ease}
+#swim{animation:swim 7s ease-in-out infinite}
+@keyframes swim{0%,100%{transform:translate(-9px,3px)}50%{transform:translate(10px,-5px)}}
+.tail{transform-box:fill-box;transform-origin:right center;animation:tail .7s ease-in-out infinite alternate}
+@keyframes tail{from{transform:scaleX(1)}to{transform:scaleX(.72)}}
+.ink{transform-box:fill-box;transform-origin:center;animation:ink 1.3s ease-out forwards}
+@keyframes ink{from{transform:scale(.15);opacity:1}60%{opacity:.8}to{transform:scale(5);opacity:0}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring .9s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.2);opacity:0}}
+.pot{position:absolute;width:23%;transform:translate(-50%,-50%);padding:0;border:0;background:none;touch-action:none;cursor:grab;text-align:center;font-weight:800;font-size:15px;line-height:1.1}
+.pot svg{display:block;width:100%;pointer-events:none;transition:transform .15s}
+.pot.held svg{transform:scale(.88)}
+#ghost{position:fixed;left:0;top:0;width:62px;height:74px;margin:-52px 0 0 -31px;pointer-events:none;z-index:9;display:none}
+#ghost.fly{transition:transform .38s cubic-bezier(.5,-.3,.7,1)}
+</style>
+<header><h1>Campur Warna Malik</h1>
+<button class="btn" id="snd" aria-pressed="true" aria-label="Suara"></button></header>
+
+<div id="stage">
+<svg id="bowl" viewBox="0 0 200 190" role="img" aria-label="Mangkuk berisi air dan seekor ikan">
+<defs><clipPath id="cp"><path d="M17 62Q100 74 183 62C196 118 160 176 128 180H72C40 176 4 118 17 62Z"/></clipPath></defs>
+<ellipse cx="100" cy="183" rx="66" ry="7" fill="#000" opacity=".13"/>
+<path d="M30 20C-14 70 6 172 70 182H130C194 172 214 70 170 20Z" fill="light-dark(#eef7fa,#3a4a50)" opacity=".75"/>
+<g clip-path="url(#cp)"><rect id="water" y="50" width="200" height="140" fill="#a9dcec"/>
+<g id="inks"></g>
+<circle cx="58" cy="150" r="4" fill="#fff" opacity=".5"/><circle cx="66" cy="136" r="2.6" fill="#fff" opacity=".5"/><circle cx="146" cy="100" r="3.4" fill="#fff" opacity=".45"/>
+<g id="swim"><g id="fish" transform="translate(58 88)"></g></g></g>
+<ellipse cx="100" cy="64" rx="83" ry="7" fill="#fff" opacity=".35"/><g id="rings"></g>
+<path d="M30 20C-14 70 6 172 70 182H130C194 172 214 70 170 20" fill="none" stroke="light-dark(#8fb6c2,#8fb6c2)" stroke-width="4"/>
+<ellipse cx="100" cy="20" rx="71" ry="8" fill="none" stroke="#8fb6c2" stroke-width="5"/>
+<path d="M24 74C15 104 24 132 42 152" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+</svg>
+</div>
+
+<style>
+#res{text-align:center;min-height:92px;margin-top:4px}
+#name{font-size:clamp(28px,8.5vw,40px)}
+#mix{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin-top:8px;min-height:28px;color:var(--soft)}
+#mix span{display:flex;align-items:center;gap:6px}
+#mix i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.row{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:10px auto 22px;max-width:420px}
+</style>
+<section id="res"><div id="name" aria-live="polite"></div><div id="mix"></div></section>
+<div class="row"><button class="btn" id="undo">Batal 1 tetes</button><button class="btn main" id="reset">Mulai ulang</button></div>
+
+<style>
+#tank{background:var(--tank);color:var(--tankink);border-radius:20px;padding:16px 14px}
+#tank h2{font-size:22px}
+#tank p{margin:4px 0 12px;min-height:23px}
+#list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}
+#list button{border:0;background:none;padding:4px 0;min-height:64px;font-size:13px;line-height:1.15;border-radius:12px}
+#list svg{display:block;width:min(100%,72px);margin:0 auto 3px}
+#clear{background:none;border:0;text-decoration:underline;min-height:44px;padding:0;font-size:14px}
+</style>
+<section id="tank"><h2>Ikan yang ditemukan</h2><p id="hint" aria-live="polite"></p><div id="list"></div><button id="clear">Kosongkan koleksi ikan</button></section>
+</main>
+<svg id="ghost" viewBox="0 0 62 74" aria-hidden="true"><path d="M31 3C42 22 56 32 56 47A25 25 0 0 1 6 47C6 32 20 22 31 3Z" stroke="#fff" stroke-width="4"/><path d="M17 46A14 14 0 0 0 27 59" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const P=[['r','Merah','#e4312f'],['y','Kuning','#ffd21e'],['b','Biru','#1f6be0'],['w','Putih','#ffffff'],['k','Hitam','#1d1b20']];
+const POS=[[50,11],[88,40],[76,86],[24,86],[12,40]];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+// Sudut kubus warna cat: indeks = merah*1 + kuning*2 + biru*4
+const CUBE=['#ffffff','#e4312f','#ffd21e','#ff861c','#1f6be0','#7d3bb3','#2ba44a','#70432a'].map(rgb);
+const count=s=>{const c={r:0,y:0,b:0,w:0,k:0};for(const x of s)c[x]++;return c};
+
+function color(s){
+  const c=count(s),n=s.length,ch=c.r+c.y+c.b,m=Math.max(c.r,c.y,c.b)||1;
+  if(!n)return null;
+  let out=[0,0,0];
+  CUBE.forEach((q,i)=>{const f=(i&1?c.r/m:1-c.r/m)*(i&2?c.y/m:1-c.y/m)*(i&4?c.b/m:1-c.b/m);out=out.map((v,j)=>v+q[j]*f)});
+  if(!ch)out=rgb('#ffffff');
+  else out=lerp(out,rgb('#ffffff'),c.w/(ch+c.w));
+  return hex(lerp(out,rgb('#1d1b20'),c.k/n));
+}
+const LIGHT={Merah:'Merah muda',Kuning:'Kuning muda',Biru:'Biru muda',Oranye:'Oranye muda',Hijau:'Hijau mint',Ungu:'Ungu muda',Cokelat:'Cokelat susu'};
+const DARK={Merah:'Merah marun',Kuning:'Hijau lumut',Biru:'Biru dongker',Oranye:'Cokelat',Hijau:'Hijau tua',Ungu:'Ungu tua',Cokelat:'Cokelat tua'};
+function label(s){
+  const c=count(s),n=s.length,m=Math.max(c.r,c.y,c.b);
+  if(!n)return'';
+  if(!m)return !c.k?'Putih':!c.w?'Hitam':c.k>c.w*2?'Abu-abu tua':c.w>c.k*2?'Abu-abu muda':'Abu-abu';
+  if(c.k/n>=.75)return'Hampir hitam';
+  const on=k=>c[k]/m>=.3,R=on('r'),Y=on('y'),B=on('b');
+  let base,fine;
+  const three=(a,b,x,mid,z)=>{base=mid;fine=c[a]>c[b]?x:c[a]<c[b]?z:mid};
+  if(R&&Y&&B)base=fine='Cokelat';
+  else if(R&&Y)three('r','y','Oranye kemerahan','Oranye','Oranye kekuningan');
+  else if(Y&&B)three('y','b','Hijau muda','Hijau','Toska');
+  else if(R&&B)three('r','b','Magenta','Ungu','Nila');
+  else base=fine=R?'Merah':Y?'Kuning':'Biru';
+  if(c.w&&c.k)return base+' keabu-abuan';
+  return c.w?LIGHT[base]:c.k?DARK[base]:fine;
+}
+const GOAL=[['Oranye','ry'],['Hijau','yb'],['Ungu','rb'],['Merah muda','rw'],['Biru muda','bw'],['Abu-abu','wk'],['Cokelat','ryb'],['Hijau muda','yyb'],['Toska','ybb'],['Magenta','rrb'],['Biru dongker','bk'],['Hijau mint','ybw']];
+
+const fish=(c,o='#fff',cls='')=>`<g ${cls} stroke="${o}" stroke-width="3" stroke-linejoin="round"><path class="tail fc" d="M26 24L3 7Q9 24 3 42Z" fill="${c}"/><path class="fc" d="M34 10Q48-4 60 9Z" fill="${c}"/><path class="fc" d="M20 24C32 4 66 2 82 23C66 46 32 45 20 24Z" fill="${c}"/></g><path d="M42 21Q50 27 42 34" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="66" cy="19" r="5.6" fill="#fff"/><circle cx="67.5" cy="19" r="3.1" fill="#141413"/><path d="M70 30Q74 31 77 27" fill="none" stroke="#141413" stroke-width="2" stroke-linecap="round"/>`;
+const pot=c=>`<svg viewBox="0 0 90 84"><ellipse cx="45" cy="78" rx="32" ry="5" opacity=".14"/><path d="M12 22L18 70Q19 77 27 77H63Q71 77 72 70L78 22Z" fill="${c}" stroke="#8e8b82" stroke-width="2.5"/><path d="M60 22H78L72 70Q71 77 63 77H53Q61 50 60 22Z" fill="#000" opacity=".12"/><ellipse cx="45" cy="22" rx="33" ry="11" fill="${c}" stroke="#8e8b82" stroke-width="2.5"/><path d="M24 20Q33 14 45 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/><g><circle cx="35" cy="47" r="6.5" fill="#fff" stroke="#141413"/><circle cx="55" cy="47" r="6.5" fill="#fff" stroke="#141413"/><circle cx="36" cy="46" r="3.2" fill="#141413"/><circle cx="56" cy="46" r="3.2" fill="#141413"/><path d="M38 59Q45 66 52 59" fill="none" stroke="${c==='#1d1b20'?'#fff':'#141413'}" stroke-width="3" stroke-linecap="round"/></g></svg>`;
+
+let drops=[],found=new Set(),sound=true;
+try{found=new Set(JSON.parse(localStorage.getItem('campur-ikan')||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem('campur-ikan',JSON.stringify([...found]))}catch{}};
+
+P.forEach(([k,n,c],i)=>$('stage').insertAdjacentHTML('beforeend',`<button class="pot" data-k="${k}" aria-label="Cat ${n.toLowerCase()}, masukkan ke mangkuk" style="left:${POS[i][0]}%;top:${POS[i][1]}%">${pot(c)}${n}</button>`));
+$('fish').innerHTML=fish('#eef3f4');
+
+function draw(){
+  const c=color(drops),n=count(drops);
+  $('water').style.fill=c?hex(lerp(rgb(c),rgb('#cfeaf2'),.22)):'';
+  $('fish').querySelectorAll('.fc').forEach(e=>e.style.fill=c||'');
+  $('name').textContent=c?label(drops):'Seret cat ke mangkuk!';
+  $('mix').innerHTML=P.filter(p=>n[p[0]]).map(p=>`<span><i style="background:${p[2]}"></i>${p[1]} ${n[p[0]]}</span>`).join('');
+  $('undo').disabled=$('reset').disabled=!drops.length;
+}
+function tank(){
+  $('list').innerHTML=GOAL.map(([n,r],i)=>`<button data-i="${i}" aria-label="${found.has(n)?n:'Ikan rahasia, ketuk untuk petunjuk'}"><svg viewBox="0 -4 86 52">${found.has(n)?fish(color([...r])):'<path d="M26 24L3 7Q9 24 3 42ZM34 10Q48-4 60 9M20 24C32 4 66 2 82 23C66 46 32 45 20 24Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/>'}</svg>${found.has(n)?n:'?'}</button>`).join('');
+  $('hint').textContent=found.size===GOAL.length?'Hebat, Malik! Semua ikan sudah ketemu!':`${found.size} dari ${GOAL.length}. Ketuk tanda ? untuk petunjuk.`;
+  $('clear').hidden=!found.size;
+}
+let ac;
+function tone(list){
+  if(!sound)return;
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    list.forEach(([f,g,t,d])=>{const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(g,s+d);v.gain.setValueAtTime(.0001,s);v.gain.exponentialRampToValueAtTime(.25,s+.015);v.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(v).connect(ac.destination);o.start(s);o.stop(s+d+.02)})}catch{}
+}
+function say(t){
+  if(!sound)return;
+  try{const v=speechSynthesis.getVoices().find(v=>/^(id|in)\b/i.test(v.lang));if(!v)return;
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u)}catch{}
+}
+const NS='http://www.w3.org/2000/svg';
+function burst(box,cls,at){const e=document.createElementNS(NS,cls==='ring'?'ellipse':'circle');for(const k in at)e.setAttribute(k,at[k]);e.setAttribute('class',cls);$(box).append(e);setTimeout(()=>e.remove(),1400)}
+function pour(k){
+  drops.push(k);
+  const c=P.find(p=>p[0]===k)[2];
+  burst('inks','ink',{cx:100,cy:84,r:26,fill:c});
+  burst('rings','ring',{cx:100,cy:64,rx:60,ry:6,fill:'none',stroke:'#fff','stroke-width':3});
+  tone([[320,760,0,.13],[240,520,.09,.12]]);
+  draw();
+  const n=label(drops);say(n);
+  if(GOAL.some(g=>g[0]===n)&&!found.has(n)){found.add(n);save();tank();if(found.size<GOAL.length)$('hint').textContent=`Ikan baru: ${n}!`;tone([[523,523,.3,.16],[659,659,.44,.16],[784,784,.58,.3]])}
+}
+const g=$('ghost');let drag=null,flying=0;
+const put=(x,y)=>g.style.transform=`translate(${x}px,${y}px)`;
+const mid=()=>{const b=$('bowl').getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2,r:b.width*.56}};
+const near=e=>{const m=mid();return Math.min(Math.hypot(e.clientX-m.x,e.clientY-m.y),Math.hypot(e.clientX-m.x,e.clientY-25-m.y))<m.r};
+const show=k=>{clearTimeout(flying);flying=0;g.classList.remove('fly');g.style.display='block';g.firstElementChild.setAttribute('fill',P.find(p=>p[0]===k)[2])};
+function flyTo(k,x,y){show(k);put(x,y);g.getBoundingClientRect();g.classList.add('fly');const m=mid();put(m.x,m.y-m.r*.2);flying=setTimeout(()=>{flying=0;g.style.display='none';pour(k)},390)}
+function end(e,ok){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;d.el.classList.remove('held');$('bowl').classList.remove('near');g.style.display='none';
+  if(!ok)return;
+  if(d.moved){if(near(e))pour(d.k)}else flyTo(d.k,e.clientX,e.clientY);
+}
+document.querySelectorAll('.pot').forEach(el=>{
+  const k=el.dataset.k;
+  el.addEventListener('pointerdown',e=>{if(drag||flying||e.button)return;drag={id:e.pointerId,k,el,x:e.clientX,y:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch{}el.classList.add('held');show(k);put(e.clientX,e.clientY)});
+  el.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12)drag.moved=true;put(e.clientX,e.clientY);$('bowl').classList.toggle('near',near(e))});
+  el.addEventListener('pointerup',e=>end(e,true));
+  el.addEventListener('pointercancel',e=>end(e,false));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('click',e=>{if(e.detail===0&&!drag&&!flying)pour(k)});
+});
+const stopFly=()=>{clearTimeout(flying);flying=0;g.style.display='none'};
+$('reset').onclick=()=>{stopFly();drops=[];$('inks').replaceChildren();draw();tone([[600,220,0,.3]])};
+$('undo').onclick=()=>{stopFly();drops.pop();$('inks').replaceChildren();draw();tone([[420,300,0,.12]])};
+$('clear').onclick=()=>{found.clear();save();tank()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[n,r]=GOAL[b.dataset.i],c=count(r);
+  const t=P.filter(p=>c[p[0]]).map(p=>(c[p[0]]>1?c[p[0]]+' ':'')+p[1].toLowerCase()).join(' + ');
+  $('hint').textContent=(found.has(n)?n+' = ':'Coba campur ')+t;say(found.has(n)?n:'Coba campur '+t.replaceAll('+',','))};
+const spk=()=>{$('snd').setAttribute('aria-pressed',sound);$('snd').innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/>${sound?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`};
+$('snd').onclick=()=>{sound=!sound;if(!sound)try{speechSynthesis.cancel()}catch{}spk()};
+const start=d=>{if(Array.isArray(d?.drops))drops=d.drops;if(d&&'sound'in d)sound=d.sound;spk();draw();tank()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({drops,sound}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
